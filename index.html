@@ -102,6 +102,28 @@ nav a.on{background:var(--deep);color:#fff}
 .kt .l{font-size:12px;opacity:.8}.kt .v{font-family:'Space Grotesk',Inter,sans-serif;font-size:22px;font-weight:600;margin-top:2px;white-space:nowrap}.kt .s{font-size:12px;margin-top:1px;opacity:.85}
 @media (max-width:1080px){.kgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:700px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.kgrid .kt:first-child{grid-column:span 2}.dhero .fx{height:110px}}
+.rep h3{margin:0;font-size:15px;font-family:'Space Grotesk',Inter,sans-serif}
+.verdict{display:flex;gap:14px;align-items:center;border-radius:16px;padding:14px 16px;margin-top:14px}
+.verdict .vi{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.verdict .vt{font-family:'Space Grotesk',Inter,sans-serif;font-size:20px;font-weight:600}
+.verdict .vs{font-size:14px;color:var(--ink2);margin-top:2px}.verdict .vs b{color:var(--ink)}
+.cmps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.cmp{border:1px solid var(--line);border-radius:14px;padding:12px 14px}.cmp .l{font-weight:600;font-size:14px}
+.cb{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:8px}.cb span{width:52px;color:var(--mute)}.cb .bar{flex:1;height:8px}.cb b{width:64px;text-align:right;font-size:13px}
+.dvh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px;margin-top:20px}
+.dgrp{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin:14px 0 2px}
+details.dv{border-top:1px solid var(--line2)}
+details.dv summary{list-style:none;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 96px;gap:12px;align-items:center;padding:9px 0;cursor:pointer}
+details.dv summary::-webkit-details-marker{display:none}
+details.dv summary:hover{background:var(--line2);border-radius:8px}
+.dn{display:flex;flex-direction:column;min-width:0}.dn .nm{font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dn .nm::after{content:' ›';color:var(--mute)}details[open] .dn .nm::after{content:' ⌄'}
+.dbar{position:relative;height:12px}.dbar .axis{position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:#B9BEC7}.dbar .seg{position:absolute;top:0;bottom:0;border-radius:3px}
+.dd{text-align:right;display:flex;flex-direction:column;line-height:1.2}.dd b{font-size:14px}.dd span{font-size:11px;opacity:.85}
+.txl{padding:2px 0 10px;font-size:13px}.txl>div{display:grid;grid-template-columns:44px 1fr auto;gap:8px;padding:3px 0;color:var(--ink2)}
+.ein{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 96px;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line2);font-size:14px}.ein>b{text-align:right}
+.repnotes{margin-top:14px;padding-top:12px;border-top:1px solid var(--line2);display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink2)}
+@media (max-width:700px){.cmps{grid-template-columns:1fr}details.dv summary,.ein{grid-template-columns:minmax(0,1fr) 84px}.dbar{grid-column:1/-1;grid-row:2}.verdict .vt{font-size:17px}}
 #tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;line-height:1.45;padding:8px 10px;border-radius:8px;white-space:pre;display:none;box-shadow:0 4px 16px rgba(0,0,0,.18)}
 .hit{fill:transparent;cursor:crosshair}.hit:hover{fill:rgba(22,24,29,.04)}
 .onb{max-width:520px;margin:6vh auto 0}
@@ -863,35 +885,57 @@ function realCard(k) {
 }
 function reportCard(k) {
   const m = M(k); if (!hasTx(m)) return '';
-  const st = startOf(k), net = m.tx.reduce((a, t) => a + t.imp, 0), calc = st + net;
-  const rows = []; m.groups.forEach((g) => g.rows.forEach((r) => { const real = rowReal(m, g, r) || 0, bud = num(r.amount); if (!real && !bud) return; rows.push({ g, r, real, bud, d: g.type === 'in' ? real - bud : bud - real }); }));
-  const incP = inc(m), incR = rows.filter((x) => x.g.type === 'in').reduce((a, x) => a + x.real, 0);
-  const outP = spend(m), outR = rows.filter((x) => x.g.type === 'out').reduce((a, x) => a + x.real, 0);
-  const unp = rows.filter((x) => x.g.type === 'out' && x.r.unplanned).reduce((a, x) => a + x.real, 0);
-  const trasf = m.tx.filter((t) => t.kind === 'trasf').reduce((a, t) => a + t.imp, 0);
-  const c = contrib(m), saveP = incP - outP - c, saveR = incR - outR - c;
-  const col = (d) => d >= 0 ? 'var(--green-ink)' : 'var(--red-ink)';
-  let s = '<div class="card"><div class="top"><h2>Com\'è andata davvero</h2><span class="small">dai movimenti importati</span></div>';
-  s += '<div class="kpis" style="margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">' +
-    kpi('Entrate', eur(incR), 'previste ' + eur(incP), 'var(--green-bg)', 'var(--green-ink)') +
-    kpi('Spese', eur(outR), 'previste ' + eur(outP) + ' · ' + (outR > outP ? '+' : '') + eur(outR - outP), 'var(--red-bg)', 'var(--red-ink)') +
-    kpi('Non previste', eur(unp), unp ? 'voci fuori budget' : 'tutto nelle voci', 'var(--amber-bg)', 'var(--amber-ink)') +
-    kpi('Risparmio reale', eur(saveR, true), 'previsto ' + eur(saveP, true), saveR >= saveP ? 'var(--green-ink)' : 'var(--red-ink)', '#fff') + '</div>';
-  rows.sort((a, b) => a.d - b.d);
-  const max = Math.max(1, ...rows.map((x) => Math.max(x.real, x.bud)));
-  s += '<div style="display:flex;gap:8px;font-size:11px;color:var(--mute);padding:14px 0 4px;text-transform:uppercase;letter-spacing:.04em"><span style="flex:1">Voce · prima le più sforate</span><span style="width:74px;text-align:right">Previsto</span><span style="width:74px;text-align:right">Reale</span><span style="width:74px;text-align:right">Diff.</span></div>';
-  rows.forEach((x) => {
-    s += '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line2);font-size:13px"><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px"><span class="dot" style="width:8px;height:8px;background:' + (x.g.type === 'in' ? 'var(--green)' : 'var(--red)') + '"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(x.r.name) + '</span>' + (x.r.unplanned ? '<span class="pill" style="background:var(--amber-bg);color:var(--amber-ink)">non prevista</span>' : '') + '</div>' +
-      '<div style="position:relative;height:6px;background:var(--line2);border-radius:3px;margin-top:5px"><div style="position:absolute;left:0;top:0;bottom:0;width:' + (x.real / max * 100) + '%;border-radius:3px;background:' + (x.g.type === 'in' ? 'var(--green)' : 'var(--red)') + '"></div>' + (x.bud ? '<div style="position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);left:' + (x.bud / max * 100) + '%" title="previsto"></div>' : '') + '</div></div>' +
-      '<span style="width:74px;text-align:right" class="small">' + eur(x.bud) + '</span><span style="width:74px;text-align:right;font-weight:600">' + eur(x.real) + '</span><span style="width:74px;text-align:right;font-weight:600;color:' + col(x.d) + '">' + eur(x.d, true) + '</span></div>';
-  });
-  s += '<div class="small" style="margin-top:10px">La tacca nera sulla barra è il previsto. Diff. verde = meglio del budget.</div>';
-  s += '<div style="border-top:1px solid var(--line2);margin-top:12px;padding-top:10px;font-size:13px;display:flex;flex-direction:column;gap:4px">' +
-    (trasf ? '<div style="display:flex;justify-content:space-between"><span class="small">Trasferimenti tra conti tuoi (esclusi)</span><span>' + eur(trasf, true) + '</span></div>' : '') +
-    '<div style="display:flex;justify-content:space-between"><span class="small">Saldo inizio + movimenti</span><b>' + eur(calc) + '</b></div>';
-  if (m.real != null) { const q = m.real - calc; s += '<div style="display:flex;justify-content:space-between"><span class="small">Quadratura col saldo reale</span><b style="color:' + (Math.abs(q) < 1 ? 'var(--green-ink)' : 'var(--red-ink)') + '">' + (Math.abs(q) < 1 ? 'torna ✓' : 'mancano ' + eur(q, true)) + '</b></div>'; }
-  else s += '<button class="btn ghost sm" style="align-self:flex-start;margin-top:6px" data-act="usecalc" data-k="' + k + '">Usa ' + eur(calc) + ' come saldo reale</button>';
-  return s + '</div></div>';
+  const st = startOf(k), net = m.tx.reduce((a, t) => a + t.imp, 0), calc = st + net, c = contrib(m);
+  const items = []; m.groups.forEach((g) => g.rows.forEach((r) => { const real = rowReal(m, g, r) || 0, bud = num(r.amount); if (!real && !bud) return; items.push({ g, r, real, bud, d: real - bud, tx: m.tx.filter((t) => t.r === r.id) }); }));
+  const incI = items.filter((x) => x.g.type === 'in'), outI = items.filter((x) => x.g.type === 'out');
+  const incP = inc(m), incR = incI.reduce((a, x) => a + x.real, 0), outP = spend(m), outR = outI.reduce((a, x) => a + x.real, 0);
+  const saveP = incP - outP - c, saveR = incR - outR - c, dSave = saveR - saveP, dOut = outR - outP, dInc = incR - incP;
+  const unp = outI.filter((x) => x.r.unplanned);
+  const trasf = m.tx.filter((t) => t.kind === 'trasf');
+  const G = 'var(--green-ink)', R = 'var(--red-ink)';
+  const good = dSave >= 0;
+  // verdetto
+  let s = '<section class="card rep"><div class="top"><div><h2>Com\'è andata davvero</h2><p class="sub" style="margin-top:2px">Budget di ' + mname(k) + ' confrontato con ' + m.tx.length + ' movimenti reali</p></div></div>';
+  const parts = [];
+  if (Math.abs(dOut) >= 1) parts.push(dOut < 0 ? 'hai speso <b>' + eur(-dOut) + ' meno</b> del previsto' : 'hai speso <b>' + eur(dOut) + ' più</b> del previsto');
+  else parts.push('hai speso esattamente quanto previsto');
+  if (Math.abs(dInc) >= 1) parts.push(dInc > 0 ? 'sono entrati <b>' + eur(dInc) + ' in più</b>' : 'sono entrati <b>' + eur(-dInc) + ' in meno</b>');
+  s += '<div class="verdict" style="background:' + (good ? 'var(--green-bg)' : 'var(--red-bg)') + ';color:' + (good ? G : R) + '"><div class="vi" aria-hidden="true">' + (good ? '▲' : '▼') + '</div><div><div class="vt">' + (good ? 'Meglio del previsto: ' : 'Peggio del previsto: ') + eur(dSave, true) + ' di risparmio</div><div class="vs">Hai risparmiato <b>' + eur(saveR, true) + '</b> invece di ' + eur(saveP, true) + ': ' + parts.join(' e ') + '.</div></div></div>';
+  // confronto previsto / reale
+  const cmp = (lbl, p, r, col, better) => { const mx = Math.max(Math.abs(p), Math.abs(r), 1), d = r - p, ok = better(d);
+    return '<div class="cmp"><div class="top" style="align-items:baseline"><span class="l">' + lbl + '</span><span class="pill" style="background:' + (Math.abs(d) < 1 ? 'var(--line2);color:var(--ink2)' : ok ? 'var(--green-bg);color:' + G : 'var(--red-bg);color:' + R) + '">' + (Math.abs(d) < 1 ? 'in linea' : eur(d, true)) + '</span></div>' +
+      '<div class="cb"><span>Previsto</span><div class="bar"><div style="width:' + Math.abs(p) / mx * 100 + '%;background:#C7CCD6"></div></div><b>' + eur(p) + '</b></div>' +
+      '<div class="cb"><span>Reale</span><div class="bar"><div style="width:' + Math.abs(r) / mx * 100 + '%;background:' + col + '"></div></div><b>' + eur(r) + '</b></div></div>'; };
+  s += '<div class="cmps">' + cmp('Entrate', incP, incR, 'var(--green)', (d) => d >= 0) + cmp('Spese', outP, outR, 'var(--red)', (d) => d <= 0) + cmp('Risparmio', saveP, saveR, saveR >= 0 ? 'var(--green)' : 'var(--red)', (d) => d >= 0) + '</div>';
+  // scostamenti per voce (diverging)
+  const rows = outI.slice().sort((a, b) => b.d - a.d);
+  const over = rows.filter((x) => x.d >= 1), under = rows.filter((x) => x.d <= -1), even = rows.filter((x) => Math.abs(x.d) < 1);
+  const mx = Math.max(1, ...rows.map((x) => Math.abs(x.d)));
+  const fmtD = (n) => n.toFixed(2).replace('.', ',');
+  const line = (x) => {
+    const pctUse = x.bud ? Math.round(x.real / x.bud * 100) : null, w = Math.abs(x.d) / mx * 50;
+    const lab = Math.abs(x.d) < 1 ? 'in linea' : x.d > 0 ? (x.r.unplanned ? 'non prevista' : 'sforato') : 'risparmiato';
+    const txs = x.tx.slice().sort((a, b) => a.data.localeCompare(b.data));
+    return '<details class="dv"><summary><div class="dn"><span class="nm">' + esc(x.r.name) + '</span><span class="small">' + (x.bud ? eur(x.bud) + ' → <b style="color:var(--ink)">' + eur(x.real) + '</b> · ' + pctUse + '% del budget' : 'non a budget · ' + eur(x.real)) + '</span></div>' +
+      '<div class="dbar" aria-hidden="true"><span class="axis"></span>' + (Math.abs(x.d) >= 1 ? '<span class="seg" style="' + (x.d > 0 ? 'left:50%;background:var(--red)' : 'right:50%;background:var(--green)') + ';width:' + w + '%"></span>' : '') + '</div>' +
+      '<div class="dd" style="color:' + (Math.abs(x.d) < 1 ? 'var(--mute)' : x.d > 0 ? R : G) + '"><b>' + (Math.abs(x.d) < 1 ? '=' : eur(x.d, true)) + '</b><span>' + lab + '</span></div></summary>' +
+      '<div class="txl">' + (txs.length ? txs.map((t) => '<div><span>' + t.data.slice(8, 10) + '/' + t.data.slice(5, 7) + '</span><span>' + esc(t.desc) + '</span><b style="color:' + (t.imp > 0 ? G : 'var(--ink)') + '">' + (t.imp > 0 ? '+' : '−') + fmtD(Math.abs(t.imp)) + ' €</b></div>').join('') : '<div class="small">Nessun movimento: il budget di questa voce non è stato usato.</div>') + '</div></details>';
+  };
+  s += '<div class="dvh"><h3>Spese voce per voce</h3><div class="legend"><span><span class="sw" style="background:var(--green)"></span>sotto il budget</span><span><span class="sw" style="background:var(--red)"></span>sopra il budget</span><span>tocca una voce per i movimenti</span></div></div>';
+  if (over.length) s += '<div class="dgrp" style="color:' + R + '">Sopra il budget · ' + eur(over.reduce((a, x) => a + x.d, 0), true) + '</div>' + over.map(line).join('');
+  if (under.length) s += '<div class="dgrp" style="color:' + G + '">Sotto il budget · ' + eur(under.reduce((a, x) => a + x.d, 0), true) + '</div>' + under.map(line).join('');
+  if (even.length) s += '<div class="dgrp" style="color:var(--mute)">In linea</div>' + even.map(line).join('');
+  if (incI.length > 1 || incI.some((x) => Math.abs(x.d) >= 1)) s += '<div class="dgrp" style="color:var(--ink2)">Entrate</div>' + incI.map((x) => '<div class="ein"><span>' + esc(x.r.name) + (x.r.unplanned ? ' <span class="pill" style="background:var(--amber-bg);color:var(--amber-ink)">non prevista</span>' : '') + '</span><span class="small">' + eur(x.bud) + ' → <b style="color:var(--ink)">' + eur(x.real) + '</b></span><b style="color:' + (x.d >= 0 ? G : R) + '">' + (Math.abs(x.d) < 1 ? '=' : eur(x.d, true)) + '</b></div>').join('');
+  // note finali
+  const notes = [];
+  if (unp.length) notes.push('<b>' + eur(unp.reduce((a, x) => a + x.real, 0)) + '</b> in voci non previste (' + unp.map((x) => esc(x.r.name)).join(', ') + '): valuta se metterle a budget dal mese prossimo.');
+  if (trasf.length) notes.push(trasf.length + ' trasferimenti tra conti tuoi esclusi (' + eur(trasf.reduce((a, t) => a + t.imp, 0), true) + ').');
+  if (c) notes.push('Accantonamenti di ' + eur(c) + ' contati come uscita in entrambi i casi.');
+  let quad;
+  if (m.real != null) { const q = m.real - calc; quad = Math.abs(q) < 1 ? '<span style="color:' + G + ';font-weight:600">✓ I movimenti tornano col saldo reale</span>' : '<span style="color:' + R + ';font-weight:600">I movimenti non tornano col saldo reale: mancano ' + eur(q, true) + '</span>'; }
+  else quad = 'Saldo di inizio mese + movimenti = <b>' + eur(calc) + '</b> <button class="btn ghost sm" style="margin-left:6px;height:34px" data-act="usecalc" data-k="' + k + '">Usalo come saldo reale</button>';
+  s += '<div class="repnotes">' + notes.map((n) => '<div>' + n + '</div>').join('') + '<div>' + quad + '</div></div>';
+  return s + '</section>';
 }
 
 /* ---------- funds page ---------- */

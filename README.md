@@ -28,3 +28,15 @@ Sul telefono: apri l'indirizzo e scegli *Aggiungi a schermata Home* per usarla c
 - **Mesi**: ogni mese riparte dal precedente. Le voci "Ricorrente" vengono copiate, quelle "Solo questo mese" no. A fine mese inserisci il saldo reale del conto e chiudi il mese: diventa il saldo iniziale del successivo.
 - **Accantonamenti**: obiettivo + scadenza, l'app suggerisce la quota mensile. Quando paghi la spesa, nella voce scegli "da: nome fondo".
 - **Scenari**: fino a 3 versioni del budget a confronto, con proiezione a 24 mesi. "Usa come budget di …" crea il mese successivo dallo scenario.
+
+## Movimenti reali con un assistente AI
+
+A fine mese, per confrontare il budget con quanto hai speso davvero:
+
+1. Scarica dal sito della banca la lista movimenti del mese (Excel, CSV o PDF).
+2. In Sparagnapp, nella pagina del mese: **Movimenti reali → Scarica pacchetto**. Il pacchetto contiene le tue voci, le regole e gli esempi dei mesi passati.
+3. Manda entrambi i file a un assistente AI (Muse, Claude, ChatGPT…). Ti restituisce `sparagnapp-AAAA-MM.csv`.
+4. In Sparagnapp: **Movimenti reali → Scegli file**, controlla i casi segnalati e conferma.
+5. Nel mese compare "Com'è andata davvero": previsto contro reale per ogni voce, spese non previste, risparmio reale e quadratura col saldo.
+
+Il pacchetto è autoesplicativo: qualunque assistente capisce cosa fare leggendolo. Per Muse c'è anche un file di istruzioni permanenti da dargli una volta.

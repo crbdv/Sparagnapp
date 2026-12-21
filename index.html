@@ -203,7 +203,8 @@ function saveOf(k) { const m = M(k); return isClosed(k) ? m.real - startOf(k) - 
 function fundsTotal(k) { return db.funds.reduce((a, f) => a + fundSaved(f, k), 0); }
 function startOf(k) { const ks = keys(); const i = ks.indexOf(k); if (i <= 0) return num(db.startBalance); const p = ks[i - 1]; return endOf(p); }
 function predEnd(k) { const m = M(k); return startOf(k) + inc(m) - out(m); }
-function endOf(k) { const m = M(k); return (m.closed && m.real != null) ? m.real : predEnd(k); }
+function endOf(k) { const m = M(k); if (m.closed && m.real != null) return m.real; if (m.tx && m.tx.length) return startOf(k) + m.tx.reduce((a, t) => a + t.imp, 0); return predEnd(k); }
+const isReal = (k) => isClosed(k) || !!(M(k).tx && M(k).tx.length);
 const isClosed = (k) => M(k).closed && M(k).real != null;
 function fundSaved(f, uptoKey) {
   let s = num(f.initial);
@@ -228,8 +229,8 @@ function avg3(k, type, name) {
   return n ? s / n : null;
 }
 function currentWealth() {
-  const ks = keys(); const closed = ks.filter(isClosed);
-  if (closed.length) { const k = closed[closed.length - 1]; return { v: M(k).real, sub: 'reale a fine ' + mname(k), key: k }; }
+  const ks = keys(); const closed = ks.filter(isReal);
+  if (closed.length) { const k = closed[closed.length - 1]; return { v: endOf(k), sub: 'reale a fine ' + mname(k), key: k }; }
   const now = nowKey(); const past = ks.filter((k) => k <= now); const k = past.length ? past[past.length - 1] : ks[0];
   return { v: endOf(k), sub: 'previsto a fine ' + mname(k), key: k };
 }
@@ -287,7 +288,75 @@ function onboarding() {
 }
 
 /* ---------- home ---------- */
-function monthStats(k) { const m = M(k); return { k, a: inc(m), o: outTot(m), save: saveOf(k), closed: isClosed(k) }; }
+function monthStats(k) { const x = monthNums(k); return { k, a: x.a, o: x.sp + x.c, save: x.save, closed: isClosed(k), real: x.real }; }
+// numeri del mese: reali (movimenti importati o saldo di chiusura) e previsti
+function monthNums(k) {
+  const m = M(k), c = contrib(m), pa = inc(m), psp = spend(m), psave = pa - psp - c;
+  let a = pa, sp = psp, real = false, src = 'previsto';
+  if (hasTx(m)) {
+    real = true; src = 'movimenti';
+    a = 0; sp = 0;
+    m.groups.forEach((g) => g.rows.forEach((r) => { const v = rowReal(m, g, r) || 0; if (g.type === 'in') a += v; else sp += v; }));
+  }
+  let save = a - sp - c;
+  if (isClosed(k)) { save = m.real - startOf(k) - c + fundSpend(m); if (!real) { real = true; src = 'saldo'; } }
+  return { k, real, src, a, sp, c, save, pa, psp, psave, hasTx: hasTx(m) };
+}
+function realOverview(ks) {
+  const R = ks.map(monthNums).filter((x) => x.real);
+  let s = '<div class="top"><h2>Previsto vs reale</h2>' + (R.length ? '<span class="small">' + R.length + (R.length === 1 ? ' mese reale' : ' mesi reali') + '</span>' : '') + '</div>';
+  if (!R.length) return s + '<div class="empty" style="padding:18px 6px">Ancora nessun mese con dati reali.<br>Importa i movimenti della banca o chiudi un mese col saldo reale per vedere qui se rispetti il budget.<br><a class="btn ghost sm" style="display:inline-flex;align-items:center;margin-top:12px" href="#mese-' + curKey() + '">Vai al mese</a></div>';
+  const tot = R.reduce((a, x) => a + (x.save - x.psave), 0);
+  s += '<div style="display:flex;align-items:baseline;gap:8px;margin-top:6px"><span class="num" style="font-size:24px;font-weight:600;color:' + (tot >= 0 ? 'var(--green-ink)' : 'var(--red-ink)') + '">' + eur(tot, true) + '</span><span class="small">di risparmio rispetto al budget, in totale</span></div>';
+  charts.push(['pvr', (W, H) => pvrChart(R, W, H)]);
+  s += '<div data-chart="pvr" style="height:112px;margin-top:6px"></div>';
+  // voci da tenere d'occhio (solo mesi con movimenti)
+  const T = ks.filter((k) => hasTx(M(k))), stat = {};
+  T.forEach((k) => { const m = M(k); m.groups.forEach((g) => { if (g.type !== 'out') return; g.rows.forEach((r) => { const real = rowReal(m, g, r) || 0, bud = num(r.amount), key = r.name.trim(); const o = stat[key] || (stat[key] = { n: key, over: 0, months: 0, sum: 0, unp: !!r.unplanned }); o.months++; const d = real - bud; o.sum += d; if (d >= 1) o.over++; }); }); });
+  const watch = Object.values(stat).filter((x) => x.over > 0).sort((a, b) => b.sum - a.sum).slice(0, 3);
+  if (T.length) {
+    s += '<div class="small" style="font-weight:600;color:var(--ink2);margin-top:8px">Voci da tenere d\'occhio</div>';
+    if (!watch.length) s += '<div class="small" style="margin-top:4px">Nessuna voce sopra il budget. Ottimo.</div>';
+    else s += watch.map((x) => '<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:5px 0;border-top:1px solid var(--line2)"><span>' + esc(x.n) + ' <span class="small">· sopra ' + x.over + '/' + T.length + (T.length === 1 ? ' mese' : ' mesi') + (x.unp ? ', non a budget' : '') + '</span></span><b style="color:var(--red-ink)">' + eur(x.sum / T.length, true) + '/mese</b></div>').join('');
+  }
+  return s;
+}
+function pvrChart(R, W, H) {
+  const B = 18, T = 16, n = R.length, slot = W / Math.max(n, 3), bw = Math.max(8, Math.min(18, slot / 3.2));
+  const vals = R.flatMap((x) => [x.save, x.psave]), hi = Math.max(0, ...vals), lo = Math.min(0, ...vals), span = Math.max(1, hi - lo);
+  const y = (v) => T + (H - T - B) * (hi - v) / span, zero = y(0);
+  let s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Risparmio previsto e reale per mese"><line x1="0" x2="' + W + '" y1="' + zero + '" y2="' + zero + '" stroke="#C7CCD6"/>';
+  R.forEach((x, i) => {
+    const cx = slot * i + slot / 2, d = x.save - x.psave;
+    const bar = (v, xx, fill, stroke) => { const y1 = Math.min(y(v), zero), h = Math.max(1.5, Math.abs(y(v) - zero)); return '<rect x="' + xx + '" y="' + y1 + '" width="' + bw + '" height="' + h + '" rx="3" fill="' + fill + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="1.5" stroke-dasharray="3 2"' : '') + '/>'; };
+    s += bar(x.psave, cx - bw - 1, '#E9ECEF', '#9AA1AC') + bar(x.save, cx + 1, x.save >= 0 ? '#0F7A48' : '#EF6B5E');
+    s += '<text x="' + cx + '" y="' + (Math.min(y(x.save), y(x.psave), zero) - 4) + '" text-anchor="middle" style="font-weight:600;fill:' + (d >= 0 ? '#0E6B3F' : '#B42318') + '">' + eur(d, true).replace(' €', '') + '</text>';
+    s += '<text x="' + cx + '" y="' + (H - 3) + '" text-anchor="middle">' + short(x.k).split(' ')[0] + '</text>';
+    s += '<rect class="hit" x="' + (cx - slot / 2) + '" y="0" width="' + slot + '" height="' + (H - B) + '" data-tip="' + esc(label(x.k) + '\nRisparmio previsto ' + eur(x.psave, true) + '\nRisparmio reale ' + eur(x.save, true) + '\nDifferenza ' + eur(d, true) + '\nFonte: ' + (x.src === 'movimenti' ? 'movimenti importati' : 'saldo di chiusura')) + '"/>';
+  });
+  return s + '</svg>';
+}
+function flowChart(ks, W, H) {
+  const B = 22, T = 18, N = ks.map(monthNums);
+  const max = Math.max(1, ...N.map((x) => Math.max(x.a, x.sp + x.c, x.pa, x.psp + x.c)));
+  const n = ks.length, slot = W / n, bw = Math.max(6, Math.min(20, slot / 3));
+  const sc = (v) => (H - B - T) * Math.max(0, v) / max;
+  let s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Entrate e uscite per mese, reali e previste"><line x1="0" x2="' + W + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="#E4E4DE"/>';
+  N.forEach((x, i) => {
+    const cx = slot * i + slot / 2, op = x.hasTx ? 1 : 0.38, hA = sc(x.a), hS = sc(x.sp), hC = sc(x.c), hO = hS + hC;
+    s += '<g opacity="' + op + '"><rect x="' + (cx - bw - 1) + '" y="' + (H - B - hA) + '" width="' + bw + '" height="' + hA + '" rx="3" fill="#0F7A48"/><rect x="' + (cx + 1) + '" y="' + (H - B - hS) + '" width="' + bw + '" height="' + hS + '" rx="3" fill="#EF6B5E"/>' +
+      (hC > 2.5 ? '<rect x="' + (cx + 1) + '" y="' + (H - B - hO) + '" width="' + bw + '" height="' + (hC - 2) + '" rx="3" fill="#2448C9"/>' : '') + '</g>';
+    if (x.hasTx) { // tacche del budget
+      s += '<line x1="' + (cx - bw - 4) + '" x2="' + (cx - 1 + 2) + '" y1="' + (H - B - sc(x.pa)) + '" y2="' + (H - B - sc(x.pa)) + '" stroke="#14201A" stroke-width="2"/>';
+      s += '<line x1="' + (cx - 1) + '" x2="' + (cx + bw + 4) + '" y1="' + (H - B - sc(x.psp + x.c)) + '" y2="' + (H - B - sc(x.psp + x.c)) + '" stroke="#14201A" stroke-width="2"/>';
+    }
+    if (x.a && slot > 34) s += '<text x="' + cx + '" y="' + (H - B - Math.max(hA, hO, x.hasTx ? sc(x.pa) : 0, x.hasTx ? sc(x.psp + x.c) : 0) - 5) + '" text-anchor="middle" style="font-weight:600;fill:' + (x.save >= 0 ? '#0E6B3F' : '#B42318') + '">' + eur(x.save, true).replace(' €', '') + '</text>';
+    if (slot > 26 || i % 2 === 0) s += '<text x="' + cx + '" y="' + (H - 5) + '" text-anchor="middle"' + (x.hasTx ? ' style="font-weight:600;fill:#14201A"' : '') + '>' + short(x.k).split(' ')[0] + '</text>';
+    s += '<rect class="hit" x="' + (cx - slot / 2) + '" y="0" width="' + slot + '" height="' + (H - B) + '" data-tip="' + esc(label(x.k) + (x.hasTx ? ' · reale' : ' · previsto') + '\nEntrate ' + eur(x.a) + (x.hasTx ? ' (budget ' + eur(x.pa) + ')' : '') + '\nSpese ' + eur(x.sp) + (x.hasTx ? ' (budget ' + eur(x.psp) + ')' : '') + (x.c ? '\nAccantonamenti ' + eur(x.c) : '') + '\nRisparmio ' + eur(x.save, true)) + '"/>';
+  });
+  return s + '</svg>';
+}
+
 function homePage() {
   const all = keys(); const ks = ui.range ? all.slice(-ui.range) : all;
   const w = currentWealth(), st = ks.map(monthStats);
@@ -300,7 +369,7 @@ function homePage() {
   const tile = (l, v, sub, sc, tipTxt) => '<div class="kt" title="' + esc(tipTxt || '') + '" style="background:' + (dk ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.72)') + '"><div class="l">' + l + '</div><div class="v">' + v + '</div><div class="s"' + (sc ? ' style="color:' + sc + ';font-weight:600;opacity:1"' : '') + '>' + sub + '</div></div>';
   const hr = new Date().getHours(), greet = hr < 13 ? 'Buongiorno' : hr < 18 ? 'Buon pomeriggio' : 'Buonasera';
   let h = '<section class="hero dhero" style="background:' + se.bg + ';color:' + se.ink + '"><canvas class="fx" data-fx="' + se.fx + '" aria-hidden="true"></canvas><div class="hero-in">' +
-    '<div class="top" style="align-items:flex-start"><div><div class="hero-tag">' + greet + ' · ' + se.tag + '</div><h1>Panoramica</h1><div style="font-size:13px;opacity:.8;margin-top:2px">' + label(ks[0]) + ' – ' + label(ks[ks.length - 1]) + ' · ' + ks.length + ' mesi, ' + st.filter((x) => x.closed).length + ' chiusi</div></div>' +
+    '<div class="top" style="align-items:flex-start"><div><div class="hero-tag">' + greet + ' · ' + se.tag + '</div><h1>Panoramica</h1><div style="font-size:13px;opacity:.8;margin-top:2px">' + label(ks[0]) + ' – ' + label(ks[ks.length - 1]) + ' · ' + ks.length + ' mesi · ' + st.filter((x) => x.real).length + ' con dati reali</div></div>' +
     '<div class="seg" role="group" aria-label="Periodo">' + [[6, '6 mesi'], [12, '12 mesi'], [0, 'Tutto']].map(([v, t]) => '<button data-act="range" data-v="' + v + '" class="' + (ui.range === v ? 'on' : '') + '" aria-pressed="' + (ui.range === v) + '">' + t + '</button>').join('') + '</div></div>' +
     '<div class="kgrid">' +
     tile('Patrimonio · ' + (w.sub.startsWith('reale') ? 'reale' : 'previsto'), eur(w.v), (delta >= 0 ? '▲ ' : '▼ ') + eur(Math.abs(delta)) + ' nel periodo', delta >= 0 ? pos : neg, 'Patrimonio ' + w.sub + (db.funds.length ? ', di cui ' + eur(fundsTotal(w.key)) + ' negli accantonamenti' : '')) +
@@ -312,9 +381,11 @@ function homePage() {
   h += '<div class="dash">';
   h += '<section class="card s8" style="display:flex;flex-direction:column"><div class="top"><h2>Patrimonio</h2><div class="legend"><span><span style="width:16px;height:3px;background:var(--blue);border-radius:2px"></span>Reale</span><span><span style="width:16px;border-top:3px dashed var(--blue-soft)"></span>Previsto · proiezione 6 mesi</span></div></div><div data-chart="wealth" style="flex:1;min-height:160px;margin-top:8px"></div></section>';
   h += '<section class="card s4 tm">' + thisMonth() + '</section>';
-  h += '<section class="card s4"><div class="top"><h2 title="Entrate, spese e accantonamenti per mese">Bilancio</h2><div class="legend"><span><span class="sw" style="background:var(--green)"></span>Entrate</span><span><span class="sw" style="background:var(--red)"></span>Spese</span><span><span class="sw" style="background:var(--blue)"></span>Accant.</span></div></div><div data-chart="flow" style="height:150px;margin-top:8px"></div></section>';
-  h += '<section class="card s4">' + whereMoney(ks) + '</section>';
-  h += '<section class="card s4">' + incomeSources(ks) + '<div style="border-top:1px solid var(--line2);margin-top:14px;padding-top:12px"><div class="top"><h2>Accantonamenti</h2><a href="#fondi" style="font-size:13px">Gestisci</a></div>' + fundsMini() + '</div></section>';
+  h += '<section class="card s4"><div class="top"><h2 title="Entrate, spese e accantonamenti per mese">Bilancio mensile</h2></div><div class="legend" style="margin-top:4px"><span><span class="sw" style="background:var(--green)"></span>Entrate</span><span><span class="sw" style="background:var(--red)"></span>Spese</span><span><span class="sw" style="background:var(--blue)"></span>Accant.</span><span><span style="width:12px;border-top:2px solid var(--ink)"></span>budget</span><span>chiaro = solo previsto</span></div><div data-chart="flow" style="height:150px;margin-top:6px"></div></section>';
+  h += '<section class="card s4">' + realOverview(ks) + '</section>';
+  const tabs = [['out', 'Uscite'], ['in', 'Entrate'], ['fondi', 'Fondi']], tab = ui.whereTab || 'out';
+  h += '<section class="card s4"><div class="seg" role="tablist" style="margin-bottom:10px;align-self:flex-start;display:inline-flex">' + tabs.map(([v, t]) => '<button role="tab" aria-selected="' + (tab === v) + '" data-act="wtab" data-v="' + v + '" class="' + (tab === v ? 'on' : '') + '" style="padding:6px 11px">' + t + '</button>').join('') + '</div>' +
+    (tab === 'in' ? incomeSources(ks) : tab === 'fondi' ? '<div class="top"><h2>Accantonamenti</h2><a href="#fondi" style="font-size:13px">Gestisci</a></div>' + fundsMini() : whereMoney(ks)) + '</section>';
   return h + '</div>';
 }
 const stat = (l, v, s, sc, tipTxt) => '<div class="st" title="' + esc(tipTxt || '') + '"><div class="l">' + l + '</div><div class="v num">' + v + '</div><div class="s"' + (sc ? ' style="color:' + sc + ';font-weight:600"' : '') + '>' + s + '</div></div>';
@@ -336,14 +407,10 @@ function thisMonth() {
       (db.funds.length ? '<div style="display:flex;justify-content:space-between;font-size:13px;margin-top:4px;gap:8px"><span class="small">di cui negli accantonamenti</span><span>' + eur(fundsTotal(k)) + '</span></div>' : '') +
       '<a class="btn ghost sm" style="display:flex;align-items:center;justify-content:center;margin-top:10px;height:38px" href="#mese-' + k + '">' + (cl ? 'Vedi il mese' : 'Apri il budget del mese') + '</a>';
   }
-  const cl = ks.filter(isClosed).slice(-4);
-  s += '<div style="border-top:1px solid var(--line2);margin-top:12px;padding-top:8px"><div class="small" style="font-weight:600;color:var(--ink2)">Previsto vs reale</div>';
-  if (!cl.length) s += '<div class="small" style="margin-top:4px">Chiudi un mese col saldo reale per il confronto.</div>';
-  else s += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + cl.map((k) => { const m = M(k), d = (m.real - startOf(k)) - (inc(m) - out(m)); return '<a href="#mese-' + k + '" class="pill" style="font-size:12px;padding:5px 9px;background:' + (d >= 0 ? 'var(--green-bg);color:var(--green-ink)' : 'var(--red-bg);color:var(--red-ink)') + '" data-tip="' + esc(label(k) + '\nrispetto al budget: ' + eur(d, true)) + '">' + short(k).split(' ')[0] + ' ' + eur(d, true) + '</a>'; }).join('') + '</div>';
-  return s + '</div>';
+  return s;
 }
 function wealthChart(ks, W, H) {
-  const pts = ks.map((k) => ({ k, v: endOf(k), real: isClosed(k), proj: false }));
+  const pts = ks.map((k) => ({ k, v: endOf(k), real: isReal(k), proj: false }));
   const last = ks[ks.length - 1], lm = M(last);
   const rec = lm.groups.reduce((a, g) => a + g.rows.filter((r) => !r.once).reduce((b, r) => b + (g.type === 'in' ? 1 : -1) * num(r.amount), 0), 0);
   const pace = rec - contrib(lm);
@@ -373,21 +440,6 @@ function wealthChart(ks, W, H) {
   s += '<text x="' + (W - R) + '" y="' + (y(e.v) - 8) + '" text-anchor="end" style="font-weight:600;fill:#16318F">' + fmtN(e.v) + '</text>';
   return s + '</svg>';
 }
-function flowChart(ks, W, H) {
-  const B = 22, T = 18; const max = Math.max(1, ...ks.map((k) => Math.max(inc(M(k)), outTot(M(k)))));
-  const n = ks.length, slot = W / n, bw = Math.max(6, Math.min(20, slot / 3));
-  let s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Entrate e uscite per mese"><line x1="0" x2="' + W + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="#E4E4DE"/>';
-  ks.forEach((k, i) => {
-    const m = M(k), a = inc(m), sp = spend(m), c = contrib(m), o = sp + c, sv = a - o, cx = slot * i + slot / 2; const sc = (v) => (H - B - T) * v / max;
-    const hA = sc(a), hS = sc(sp), hC = sc(c), hO = hS + hC;
-    s += '<rect x="' + (cx - bw - 1) + '" y="' + (H - B - hA) + '" width="' + bw + '" height="' + hA + '" rx="3" fill="#0F7A48"/><rect x="' + (cx + 1) + '" y="' + (H - B - hS) + '" width="' + bw + '" height="' + hS + '" rx="3" fill="#EF6B5E"/>';
-    if (hC > 2.5) s += '<rect x="' + (cx + 1) + '" y="' + (H - B - hO) + '" width="' + bw + '" height="' + (hC - 2) + '" rx="3" fill="#2448C9"/>';
-    if (a && slot > 34) s += '<text x="' + cx + '" y="' + (H - B - Math.max(hA, hO) - 5) + '" text-anchor="middle" style="font-weight:600;fill:' + (sv >= 0 ? '#0E6B3F' : '#B42318') + '">' + eur(sv, true).replace(' €', '') + '</text>';
-    if (slot > 26 || i % 2 === 0) s += '<text x="' + cx + '" y="' + (H - 5) + '" text-anchor="middle">' + short(k).split(' ')[0] + '</text>';
-    s += '<rect class="hit" x="' + (cx - slot / 2) + '" y="0" width="' + slot + '" height="' + (H - B) + '" data-tip="' + esc(label(k) + '\nEntrate ' + eur(a) + '\nSpese ' + eur(sp) + (c ? '\nAccantonamenti ' + eur(c) : '') + '\nRisparmio ' + eur(sv, true) + (a ? ' (' + pct(sv / a) + ')' : '')) + '"/>';
-  });
-  return s + '</svg>';
-}
 function aggregate(ks, type) {
   const byName = {}, groupOf = {}, gorder = [];
   ks.forEach((k) => { const mm = M(k), real = hasTx(mm); mm.groups.forEach((g) => { if (g.type !== type) return; if (!gorder.includes(g.name)) gorder.push(g.name); g.rows.forEach((r) => { if (r.fundId) return; const n = r.name.trim(); byName[n] = (byName[n] || 0) + (real ? Math.max(0, rowReal(mm, g, r)) : num(r.amount)); groupOf[n] = g.name; }); }); });
@@ -402,7 +454,8 @@ function whereMoney(ks) {
   if (!tot) return '<h2>Dove vanno i soldi</h2><div class="empty">Nessuna spesa nel periodo</div>';
   const gcol = (g) => g === 'Accantonamenti' ? '#2448C9' : RED_RAMP[Math.min(gorder.indexOf(g), RED_RAMP.length - 1)];
   const gt = gorder.map((g) => ({ g, v: items.filter((x) => x.g === g).reduce((a, x) => a + x.v, 0) })).filter((x) => x.v > 0);
-  let s = '<div class="top"><h2>Dove vanno i soldi</h2><span class="small">media ' + eur(tot) + '/mese</span></div><div style="display:flex;gap:2px;height:12px;margin-top:12px">' +
+  const nReal = ks.filter((k) => hasTx(M(k))).length;
+  let s = '<div class="top"><h2>Dove vanno i soldi</h2><span class="small">media ' + eur(tot) + '/mese</span></div><div class="small" style="margin-top:2px">' + (nReal ? 'Spese reali per ' + nReal + (nReal === 1 ? ' mese' : ' mesi') + ', budget per gli altri' : 'In base al budget: importa i movimenti per i dati reali') + '</div><div style="display:flex;gap:2px;height:12px;margin-top:12px">' +
     gt.map((x) => '<div style="flex:' + x.v + ';background:' + gcol(x.g) + ';border-radius:3px" data-tip="' + esc(x.g + '\n' + eur(x.v) + ' · ' + pct(x.v / tot)) + '"></div>').join('') + '</div>' +
     '<div class="legend" style="margin-top:6px">' + gt.map((x) => '<span><span class="sw" style="background:' + gcol(x.g) + '"></span>' + esc(x.g) + ' ' + pct(x.v / tot) + '</span>').join('') + '</div><div class="col" style="gap:7px;margin-top:12px">';
   const top = items.slice(0, 5), rest = items.slice(5).reduce((a, x) => a + x.v, 0), max = items[0].v;
@@ -1041,6 +1094,7 @@ document.addEventListener('click', (e) => {
     location.hash = '#mese-' + mk; render(); return;
   }
   if (a === 'range') { ui.range = Number(t.dataset.v); render(); return; }
+  if (a === 'wtab') { ui.whereTab = t.dataset.v; render(); return; }
   if (a === 'newmonth') { const ks = keys(); newMonthFrom(ks[ks.length - 1], t.dataset.k); render(); return; }
   if (a === 'delmonth') { const kk = t.dataset.k; ask('Eliminare ' + label(kk).toLowerCase() + '?', 'Elimina', () => { delete db.months[kk]; save(); location.hash = '#mese-' + addM(kk, -1); }, true); return; }
   if (a === 'startadd') { ui.adding = t.dataset.g; ui.newOnce = false; render(); const n = document.getElementById('nr-name'); if (n) n.focus(); return; }

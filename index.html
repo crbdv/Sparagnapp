@@ -1192,7 +1192,7 @@ document.addEventListener('click', (e) => {
     if (M(kk).realAuto === undefined && monthEnded(kk)) autoBalance(kk);
     save(); render(); return;
   }
-  if (a === 'usecalc') { const kk = t.dataset.k, m = M(kk); m.real = Math.round((startOf(kk) + m.tx.reduce((x, y) => x + y.imp, 0)) * 100) / 100; save(); render(); return; }
+  if (a === 'usecalc') { const kk = t.dataset.k, m = M(kk); m.real = Math.round((startOf(kk) + m.tx.reduce((x, y) => x + y.imp, 0)) * 100) / 100; m.closed = true; save(); render(); return; }
   if (a === 'export') {
     const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }); const u = URL.createObjectURL(blob);
     const l = document.createElement('a'); l.href = u; l.download = 'budget-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); return;
@@ -1242,7 +1242,7 @@ document.addEventListener('keydown', (e) => {
 
 function importText(txt) {
   let d; try { d = JSON.parse(txt); if (!d || !d.months) throw new Error(); } catch (err) { ask('Il backup non è valido.', null); return; }
-  ask('Sostituire i dati attuali con quelli del backup?', 'Sostituisci', () => { db = d; db.funds = db.funds || []; save(); location.hash = '#panoramica'; render(); }, true);
+  ask('Sostituire i dati attuali con quelli del backup?', 'Sostituisci', () => { db = d; db.funds = db.funds || []; closeImportedMonths(); save(); location.hash = '#panoramica'; render(); }, true);
 }
 function ask(msg, yes, fn, danger) {
   const el = document.createElement('div'); el.className = 'modal';
@@ -1265,7 +1265,17 @@ document.addEventListener('pointermove', (e) => { const el = e.target.closest &&
 document.addEventListener('scroll', () => { tip.style.display = 'none'; }, true);
 
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawCharts, 150); });
-load(); if (db) { db.funds = db.funds || []; } render();
+// mesi finiti con movimenti importati prima di questa versione: si chiudono col saldo calcolato
+function closeImportedMonths() {
+  if (!db || !db.months) return; let changed = false;
+  keys().forEach((k) => {
+    const m = M(k); if (!hasTx(m) || !monthEnded(k) || m.closed) return;
+    if (m.real != null) { m.closed = true; changed = true; } // saldo già presente ma mese non chiuso
+    else if (autoBalance(k)) changed = true;
+  });
+  if (changed) save();
+}
+load(); if (db) { db.funds = db.funds || []; closeImportedMonths(); } render();
 </script>
 </body>
 </html>

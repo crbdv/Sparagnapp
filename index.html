@@ -161,7 +161,11 @@ const KEY = 'budget-app-v1';
 let db = null;
 const ui = { range: 6, adding: null, addingGroup: false, newOnce: false };
 function load() { try { const s = localStorage.getItem(KEY); db = s ? JSON.parse(s) : null; } catch (e) { db = null; } }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
+function save() {
+  // i saldi calcolati dai movimenti si aggiornano se cambia un mese precedente
+  try { if (db && db.months) Object.keys(db.months).sort().forEach((k) => { const m = db.months[k]; if (m.realAuto && m.tx && m.tx.length) { const prev = addM(k, -1); m.real = Math.round((startOf(k) + m.tx.reduce((a, t) => a + t.imp, 0)) * 100) / 100; m.realAutoExact = k === keys()[0] || (M(prev) ? isReal(prev) : false); } }); } catch (e) {}
+  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
+}
 
 /* ---------- helpers ---------- */
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
@@ -659,7 +663,10 @@ function monthFunds(k) {
 }
 function closeBox(k) {
   const m = M(k), closed = isClosed(k);
-  return '<div class="dark"><h2>Chiusura del mese</h2><p class="sub" style="margin-top:6px">Inserisci il saldo reale del conto a fine mese. Diventa il saldo iniziale del mese dopo.</p>' +
+  const pk = addM(k, -1), needPrev = hasTx(m) && !(k === keys()[0] || (M(pk) && isReal(pk)) || m.realAutoExact);
+  const prevBox = needPrev ? '<div style="margin-top:10px;padding:12px;border-radius:12px;background:rgba(255,255,255,.1)"><div style="font-size:13px;font-weight:600">Ti basta il saldo di fine ' + mname(pk) + '</div><div style="font-size:12px;color:#C9CCD3;margin-top:2px">Scrivilo come lo vedi in banca: il saldo di fine ' + mname(k) + ' si calcola esatto dai movimenti.</div><div style="display:flex;gap:8px;margin-top:8px"><input id="prevbal" class="field" style="flex:1;height:40px;border:0;color:var(--ink)" inputmode="decimal" placeholder="Saldo al ' + new Date(Number(k.slice(0, 4)), Number(k.slice(5, 7)) - 1, 0).getDate() + '/' + pk.slice(5, 7) + '/' + pk.slice(0, 4) + '" aria-label="Saldo di fine ' + mname(pk) + '"><button class="btn sm" style="background:#fff;color:var(--ink)" data-act="setprev" data-k="' + k + '">Usa</button></div></div>' : '';
+  const autoTxt = (m.realAuto ? '<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.1);font-size:13px">Saldo residuo calcolato dai movimenti importati' + (m.realAutoExact ? ', partendo dal saldo reale di fine ' + mname(pk) + '.' : '. Per ora è una stima: parte dal saldo previsto di fine ' + mname(pk) + '.') + '</div>' : '') + prevBox;
+  return '<div class="dark"><h2>Chiusura del mese</h2><p class="sub" style="margin-top:6px">' + (hasTx(m) ? (monthEnded(k) ? 'Con i movimenti importati il saldo si calcola da solo. Puoi correggerlo con quello della banca.' : 'Il mese è in corso: a fine mese importa i movimenti completi e il saldo residuo verrà calcolato da solo.') : 'Inserisci il saldo reale del conto a fine mese, oppure importa i movimenti: a mese finito il saldo si calcola da solo.') + '</p>' + autoTxt +
     '<label for="real" style="display:block;font-size:13px;margin-top:16px;color:#C9CCD3">Saldo reale a fine ' + mname(k) + '</label>' +
     '<div style="display:flex;gap:8px;margin-top:6px"><input id="real" class="field" style="flex:1;height:44px;border:0;font-size:16px;color:var(--ink)" inputmode="decimal" placeholder="es. ' + fmtN(predEnd(k)) + '" value="' + (m.real != null ? esc(fmtN(m.real)) : '') + '" data-act="real">' +
     '<button class="btn" style="background:#fff;color:var(--ink)" data-act="close">' + (closed ? 'Riapri' : 'Chiudi mese') + '</button></div><div id="close-res">' + closeRes(k) + '</div></div>';
@@ -901,6 +908,16 @@ function importPage(k) {
   h += '</section><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><a href="#mese-' + k + '" class="btn ghost" style="display:inline-flex;align-items:center">Annulla</a><button class="btn" data-act="impconfirm">' + (hasTx(m) ? 'Sostituisci i movimenti di ' + mname(k) : 'Conferma e salva') + '</button></div>';
   return h;
 }
+// a mese finito, il saldo residuo si calcola dai movimenti e il mese si chiude
+const monthEnded = (k) => k < nowKey();
+function autoBalance(k) {
+  const m = M(k); if (!hasTx(m) || !monthEnded(k)) return false;
+  if (m.closed && m.real != null && !m.realAuto) return false; // saldo inserito a mano: si tiene quello
+  const prev = addM(k, -1);
+  m.real = Math.round((startOf(k) + m.tx.reduce((a, t) => a + t.imp, 0)) * 100) / 100;
+  m.closed = true; m.realAuto = true; m.realAutoExact = k === keys()[0] || (M(prev) ? isReal(prev) : false);
+  return true;
+}
 function confirmImport() {
   const p = ui.pending, k = p.k, m = M(k); const tx = [];
   p.rows.forEach((x) => {
@@ -919,7 +936,8 @@ function confirmImport() {
     }
     const [, gid, rid] = choice.split(':'); t.g = gid; t.r = rid; tx.push(t);
   });
-  m.tx = tx; m.txAt = new Date().toISOString(); ui.pending = null; save();
+  m.tx = tx; m.txAt = new Date().toISOString(); ui.pending = null;
+  autoBalance(k); save();
   location.hash = '#mese-' + k;
 }
 function realCard(k) {
@@ -985,7 +1003,9 @@ function reportCard(k) {
   if (trasf.length) notes.push(trasf.length + ' trasferimenti tra conti tuoi esclusi (' + eur(trasf.reduce((a, t) => a + t.imp, 0), true) + ').');
   if (c) notes.push('Accantonamenti di ' + eur(c) + ' contati come uscita in entrambi i casi.');
   let quad;
-  if (m.real != null) { const q = m.real - calc; quad = Math.abs(q) < 1 ? '<span style="color:' + G + ';font-weight:600">✓ I movimenti tornano col saldo reale</span>' : '<span style="color:' + R + ';font-weight:600">I movimenti non tornano col saldo reale: mancano ' + eur(q, true) + '</span>'; }
+  if (m.realAuto) quad = '<span style="font-weight:600;color:var(--ink)">Saldo residuo a fine ' + mname(k) + ': ' + eur(m.real) + '</span> · calcolato dai movimenti' + (m.realAutoExact ? '' : ' (stima: inserisci il saldo di fine ' + mname(addM(k, -1)) + ' nella chiusura del mese)') + ', mese chiuso';
+  else if (!monthEnded(k)) quad = 'Mese in corso: saldo provvisorio <b>' + eur(calc) + '</b>. A fine mese importa i movimenti completi e il saldo residuo verrà calcolato e il mese chiuso.';
+  else if (m.real != null) { const q = m.real - calc; quad = Math.abs(q) < 1 ? '<span style="color:' + G + ';font-weight:600">✓ I movimenti tornano col saldo reale</span>' : '<span style="color:' + R + ';font-weight:600">I movimenti non tornano col saldo reale: mancano ' + eur(q, true) + '</span>'; }
   else quad = 'Saldo di inizio mese + movimenti = <b>' + eur(calc) + '</b> <button class="btn ghost sm" style="margin-left:6px;height:34px" data-act="usecalc" data-k="' + k + '">Usalo come saldo reale</button>';
   s += '<div class="repnotes">' + notes.map((n) => '<div>' + n + '</div>').join('') + '<div>' + quad + '</div></div>';
   return s + '</section>';
@@ -1164,7 +1184,14 @@ document.addEventListener('click', (e) => {
   if (a === 'imppastetoggle') { ui.pasteImp = !ui.pasteImp; render(); const x = document.getElementById('imp-text'); if (x) x.focus(); return; }
   if (a === 'imppaste') { const txt = val('imp-text'); if (!txt.trim()) return; ui.pasteImp = false; startImport(t.dataset.k, txt); return; }
   if (a === 'impconfirm') { const p = ui.pending; if (!p) return; const miss = p.rows.filter((x) => !x.skip && !x.choice).length; const go = () => confirmImport(); if (miss) ask(miss + (miss === 1 ? ' movimento non ha' : ' movimenti non hanno') + ' una voce e non verranno importati. Continuo?', 'Continua', go); else if (hasTx(M(p.k))) ask('Sostituire i movimenti già importati per ' + mname(p.k) + '?', 'Sostituisci', go); else go(); return; }
-  if (a === 'txclear') { const kk = t.dataset.k; ask('Rimuovere i movimenti importati di ' + mname(kk) + '? Le voci create dall\'import restano.', 'Rimuovi', () => { delete M(kk).tx; save(); render(); }, true); return; }
+  if (a === 'txclear') { const kk = t.dataset.k; ask('Rimuovere i movimenti importati di ' + mname(kk) + '? Le voci create dall\'import restano.', 'Rimuovi', () => { const mm = M(kk); delete mm.tx; if (mm.realAuto) { mm.real = null; mm.closed = false; delete mm.realAuto; } save(); render(); }, true); return; }
+  if (a === 'setprev') {
+    const kk = t.dataset.k, v = val('prevbal').trim(); if (!v) { document.getElementById('prevbal').focus(); return; }
+    const pk = addM(kk, -1), n = num(v);
+    if (M(pk)) { const pm = M(pk); pm.real = n; pm.closed = true; delete pm.realAuto; } else db.startBalance = n;
+    if (M(kk).realAuto === undefined && monthEnded(kk)) autoBalance(kk);
+    save(); render(); return;
+  }
   if (a === 'usecalc') { const kk = t.dataset.k, m = M(kk); m.real = Math.round((startOf(kk) + m.tx.reduce((x, y) => x + y.imp, 0)) * 100) / 100; save(); render(); return; }
   if (a === 'export') {
     const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }); const u = URL.createObjectURL(blob);
@@ -1181,7 +1208,7 @@ document.addEventListener('input', (e) => {
   if (a === 'rname' && k) { const { r } = findRow(k, t.dataset.g, t.dataset.r); r.name = t.value; save(); return; }
   if (a === 'gname' && k) { const g = M(k).groups.find((x) => x.id === t.dataset.g); g.name = t.value; save(); return; }
   if (a === 'fq' && k) { M(k).funds = M(k).funds || {}; M(k).funds[t.dataset.f] = t.value; save(); liveMonth(k); return; }
-  if (a === 'real' && k) { const v = t.value.trim(); const m = M(k); m.real = v ? num(v) : null; if (!v) m.closed = false; save(); const c = document.getElementById('close-res'); if (c) c.innerHTML = closeRes(k); return; }
+  if (a === 'real' && k) { const v = t.value.trim(); const m = M(k); m.real = v ? num(v) : null; delete m.realAuto; if (!v) m.closed = false; save(); const c = document.getElementById('close-res'); if (c) c.innerHTML = closeRes(k); return; }
   if (a === 'sval') { const r = db.scen.rows.find((x) => x.id === t.dataset.r); r.vals[Number(t.dataset.i)] = t.value; save(); liveScen(); return; }
   if (a === 'sname') { const r = db.scen.rows.find((x) => x.id === t.dataset.r); r.name = t.value; save(); return; }
   if (a === 'scname') { db.scen.cols[Number(t.dataset.i)].name = t.value; save(); return; }

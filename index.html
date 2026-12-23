@@ -163,7 +163,7 @@ const ui = { range: 6, adding: null, addingGroup: false, newOnce: false };
 function load() { try { const s = localStorage.getItem(KEY); db = s ? JSON.parse(s) : null; } catch (e) { db = null; } }
 function save() {
   // i saldi calcolati dai movimenti si aggiornano se cambia un mese precedente
-  try { if (db && db.months) Object.keys(db.months).sort().forEach((k) => { const m = db.months[k]; if (m.realAuto && m.tx && m.tx.length) { const prev = addM(k, -1); m.real = Math.round((startOf(k) + m.tx.reduce((a, t) => a + t.imp, 0)) * 100) / 100; m.realAutoExact = k === keys()[0] || (M(prev) ? isReal(prev) : false); } }); } catch (e) {}
+  try { if (db && db.months) Object.keys(db.months).sort().forEach((k) => { const m = db.months[k]; if (m.bank != null) { m.real = Math.round(bankEnd(k) * 100) / 100; if (monthEnded(k)) m.closed = true; return; } if (m.realAuto && m.tx && m.tx.length) { const prev = addM(k, -1); m.real = Math.round((startOf(k) + m.tx.reduce((a, t) => a + t.imp, 0)) * 100) / 100; m.realAutoExact = k === keys()[0] || (M(prev) ? isReal(prev) : false); } }); } catch (e) {}
   try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
 }
 
@@ -172,6 +172,7 @@ const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = (s) => { if (typeof s === 'number') return s; const t = String(s || '').trim().replace(/\s/g, ''); if (!t) return 0; const v = parseFloat(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : (/^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '') : t)); return isNaN(v) ? 0 : v; };
 const fmtN = (n) => Math.round(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const eurC = (n) => (n < 0 ? '−' : '') + Math.abs(n).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €';
 const eur2 = (n) => (n < 0 ? '−' : '+') + Math.abs(n).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €';
 const eur = (n, sign) => (n < 0 ? '−' : (sign && n > 0 ? '+' : '')) + fmtN(n) + ' €';
 const pct = (x) => (Math.round(x * 1000) / 10).toString().replace('.', ',') + '%';
@@ -207,8 +208,8 @@ function saveOf(k) { const m = M(k); return isClosed(k) ? m.real - startOf(k) - 
 function fundsTotal(k) { return db.funds.reduce((a, f) => a + fundSaved(f, k), 0); }
 function startOf(k) { const ks = keys(); const i = ks.indexOf(k); if (i <= 0) return num(db.startBalance); const p = ks[i - 1]; return endOf(p); }
 function predEnd(k) { const m = M(k); return startOf(k) + inc(m) - out(m); }
-function endOf(k) { const m = M(k); if (m.closed && m.real != null) return m.real; if (m.tx && m.tx.length) return startOf(k) + m.tx.reduce((a, t) => a + t.imp, 0); return predEnd(k); }
-const isReal = (k) => isClosed(k) || !!(M(k).tx && M(k).tx.length);
+function endOf(k) { const m = M(k); if (m.bank != null) return bankEnd(k); if (m.closed && m.real != null) return m.real; if (m.tx && m.tx.length) return startOf(k) + m.tx.reduce((a, t) => a + t.imp, 0); return predEnd(k); }
+const isReal = (k) => isClosed(k) || M(k).bank != null || !!(M(k).tx && M(k).tx.length);
 const isClosed = (k) => M(k).closed && M(k).real != null;
 function fundSaved(f, uptoKey) {
   let s = num(f.initial);
@@ -383,7 +384,7 @@ function homePage() {
     tile('Autonomia', avgOut ? (Math.round(w.v / avgOut * 10) / 10).toString().replace('.', ',') + ' mesi' : '—', 'senza entrate', null, 'Quanti mesi copri con il patrimonio alla spesa media') +
     '</div></div></section>';
   h += '<div class="dash">';
-  h += '<section class="card s8" style="display:flex;flex-direction:column"><div class="top"><h2>Patrimonio</h2><div class="legend"><span><span style="width:16px;height:3px;background:var(--blue);border-radius:2px"></span>Reale</span><span><span style="width:16px;border-top:3px dashed var(--blue-soft)"></span>Previsto · proiezione 6 mesi</span></div></div><div data-chart="wealth" style="flex:1;min-height:160px;margin-top:8px"></div></section>';
+  h += '<section class="card s8" style="display:flex;flex-direction:column"><div class="top"><h2>Patrimonio</h2><div class="legend"><span><span style="width:16px;height:3px;background:var(--blue);border-radius:2px"></span>Reale</span><span><span style="width:16px;border-top:3px dashed var(--blue-soft)"></span>Previsto · proiezione 6 mesi</span><span><span style="width:10px;height:10px;border:2px solid var(--green);border-radius:50%"></span>certificato</span></div></div>' + certLine() + '<div data-chart="wealth" style="flex:1;min-height:160px;margin-top:8px"></div></section>';
   h += '<section class="card s4 tm">' + thisMonth() + '</section>';
   h += '<section class="card s4"><div class="top"><h2 title="Entrate, spese e accantonamenti per mese">Bilancio mensile</h2></div><div class="legend" style="margin-top:4px"><span><span class="sw" style="background:var(--green)"></span>Entrate</span><span><span class="sw" style="background:var(--red)"></span>Spese</span><span><span class="sw" style="background:var(--blue)"></span>Accant.</span><span><span style="width:12px;border-top:2px solid var(--ink)"></span>budget</span><span>chiaro = solo previsto</span></div><div data-chart="flow" style="height:150px;margin-top:6px"></div></section>';
   h += '<section class="card s4">' + realOverview(ks) + '</section>';
@@ -435,9 +436,11 @@ function wealthChart(ks, W, H) {
   const step = Math.max(1, Math.ceil(all.length / Math.max(3, Math.floor(W / 70))));
   const half = (W - L - R) / (all.length - 1) / 2;
   all.forEach((p, i) => {
+    const cert = i > 0 && !p.proj && M(p.k) && M(p.k).bank != null;
+    if (cert) s += '<circle cx="' + x(i) + '" cy="' + y(p.v) + '" r="8" fill="none" stroke="#0F7A48" stroke-width="2"/>';
     if (i > 0 && !p.proj) s += '<circle cx="' + x(i) + '" cy="' + y(p.v) + '" r="4" fill="' + (p.real ? '#2448C9' : '#fff') + '" stroke="' + (p.real ? '#fff' : '#8FA3E8') + '" stroke-width="2"/>';
     if (i > 0 && (i % step === 0)) s += '<text x="' + x(i) + '" y="' + (H - 5) + '" text-anchor="middle">' + short(p.k) + '</text>';
-    const tip = (i === 0 ? 'Inizio ' + label(addM(p.k, 1)) : 'Fine ' + label(p.k)) + '\n' + eur(p.v) + (i === 0 ? '' : p.proj ? ' · proiezione\n(accantonamenti considerati spesi)' : p.real ? ' · reale' : ' · previsto');
+    const tip = (i === 0 ? 'Inizio ' + label(addM(p.k, 1)) : 'Fine ' + label(p.k)) + '\n' + eur(p.v) + (i === 0 ? '' : p.proj ? ' · proiezione\n(accantonamenti considerati spesi)' : cert ? ' · certificato dalla banca ✓' : p.real ? ' · reale' : ' · previsto');
     s += '<rect class="hit" x="' + (x(i) - half) + '" y="' + T + '" width="' + half * 2 + '" height="' + (H - T - B) + '" data-tip="' + esc(tip) + '"/>';
   });
   const e = all[all.length - 1];
@@ -586,7 +589,7 @@ function monthPage(k) {
     return head + '</div></div></div></div><div class="card" style="text-align:center;padding:40px 18px">' + body + '</div>';
   }
   const m = M(k), closed = isClosed(k);
-  let h = head + '<span class="pill" style="font-size:12px;padding:5px 10px;margin-left:4px;background:' + (closed ? 'var(--blue-bg);color:var(--blue-ink)' : 'var(--amber-bg);color:var(--amber-ink)') + '">' + (closed ? 'Chiuso' : 'Aperto') + '</span></div>' +
+  let h = head + '<span class="pill" style="font-size:12px;padding:5px 10px;margin-left:4px;background:' + (m.bank != null ? 'var(--green-bg);color:var(--green-ink)' : closed ? 'var(--blue-bg);color:var(--blue-ink)' : 'var(--amber-bg);color:var(--amber-ink)') + '">' + (m.bank != null ? '✓ Certificato dalla banca' : closed ? 'Chiuso' : 'Aperto') + '</span></div>' +
     '<select class="field" aria-label="Vai al mese" data-act="gomonth">' + ks.slice().reverse().map((x) => '<option value="' + x + '"' + (x === k ? ' selected' : '') + '>' + label(x) + (isClosed(x) ? ' · chiuso' : '') + '</option>').join('') + '</select></div></div></div>';
   h += diffBanner(k);
   h += '<section class="kpis" id="sum">' + monthSummary(k) + '</section>';
@@ -661,15 +664,78 @@ function monthFunds(k) {
   });
   return s + '</div>';
 }
+/* ---------- saldo da estratto conto (banca) e riconciliazione ---------- */
+function certDue() { // promemoria: ogni quanti mesi controllare il saldo con la banca (impostazioni)
+  const every = (db.settings && db.settings.certEvery != null) ? db.settings.certEvery : 3; if (!every) return null;
+  const ks = keys(), ended = ks.filter(monthEnded); if (!ended.length) return null;
+  const cert = ks.filter((k) => M(k).bank != null), last = cert[cert.length - 1];
+  const target = ended[ended.length - 1]; if (last && last >= target) return null;
+  const since = last ? monthsBetween(last, target) : monthsBetween(ks[0], target) + 1;
+  return since >= every ? { k: target, since, last } : null;
+}
+function certLine() {
+  const ks = keys(), cert = ks.filter((k) => M(k).bank != null), last = cert[cert.length - 1], due = certDue();
+  let s = '<div class="small" style="margin-top:4px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center">';
+  s += last ? '<span style="color:var(--green-ink);font-weight:600">✓ Ultimo saldo certificato: ' + fmtDate(bankDateOf(last)) + ' · ' + eurC(M(last).bank) + '</span>' : '<span>Nessun saldo certificato con la banca</span>';
+  if (due) s += '<a href="#mese-' + due.k + '" style="font-weight:600">Controlla il saldo di ' + mname(due.k) + ' con la banca →</a>';
+  return s + '</div>';
+}
+
+const lastDay = (k) => new Date(Number(k.slice(0, 4)), Number(k.slice(5, 7)), 0).getDate();
+function prevCheckpoint(k) { // ultimo saldo certo prima di k: estratto conto, saldo scritto a mano, o saldo iniziale
+  const ks = keys().filter((x) => x < k).reverse();
+  for (const x of ks) { const m = M(x); if (m.bank != null) return { k: x, type: 'bank' }; if (m.closed && m.real != null && !m.realAuto) return { k: x, type: 'manual' }; }
+  return { k: null, type: 'start' };
+}
+const computedEnd = (k) => { const m = M(k); return hasTx(m) ? startOf(k) + m.tx.reduce((a, t) => a + t.imp, 0) : predEnd(k); };
+const monthLast = (k) => k + '-' + String(lastDay(k)).padStart(2, '0');
+const bankDateOf = (k) => M(k).bankDate || monthLast(k);
+function bankEnd(k) { const m = M(k), d = bankDateOf(k); return m.bank + (m.tx || []).filter((t) => t.data > d).reduce((a, t) => a + t.imp, 0); }
+function computedAt(k) { // saldo calcolato (senza il dato della banca) al giorno del controllo
+  const m = M(k), d = bankDateOf(k);
+  if (hasTx(m)) return startOf(k) + m.tx.filter((t) => t.data <= d).reduce((a, t) => a + t.imp, 0);
+  return d === monthLast(k) ? predEnd(k) : startOf(k);
+}
+const fmtDate = (d) => d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4);
+function bankInfo(k) {
+  const m = M(k); if (m.bank == null) return null;
+  const cp = prevCheckpoint(k), span = keys().filter((x) => (cp.k == null || x > cp.k) && x <= k);
+  const allTx = span.every((x) => hasTx(M(x)));
+  const diff = Math.round((m.bank - computedAt(k)) * 100) / 100;
+  return { cp, span, allTx, diff };
+}
 function closeBox(k) {
-  const m = M(k), closed = isClosed(k);
-  const pk = addM(k, -1), needPrev = hasTx(m) && !(k === keys()[0] || (M(pk) && isReal(pk)) || m.realAutoExact);
-  const prevBox = needPrev ? '<div style="margin-top:10px;padding:12px;border-radius:12px;background:rgba(255,255,255,.1)"><div style="font-size:13px;font-weight:600">Ti basta il saldo di fine ' + mname(pk) + '</div><div style="font-size:12px;color:#C9CCD3;margin-top:2px">Scrivilo come lo vedi in banca: il saldo di fine ' + mname(k) + ' si calcola esatto dai movimenti.</div><div style="display:flex;gap:8px;margin-top:8px"><input id="prevbal" class="field" style="flex:1;height:40px;border:0;color:var(--ink)" inputmode="decimal" placeholder="Saldo al ' + new Date(Number(k.slice(0, 4)), Number(k.slice(5, 7)) - 1, 0).getDate() + '/' + pk.slice(5, 7) + '/' + pk.slice(0, 4) + '" aria-label="Saldo di fine ' + mname(pk) + '"><button class="btn sm" style="background:#fff;color:var(--ink)" data-act="setprev" data-k="' + k + '">Usa</button></div></div>' : '';
-  const autoTxt = (m.realAuto ? '<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.1);font-size:13px">Saldo residuo calcolato dai movimenti importati' + (m.realAutoExact ? ', partendo dal saldo reale di fine ' + mname(pk) + '.' : '. Per ora è una stima: parte dal saldo previsto di fine ' + mname(pk) + '.') + '</div>' : '') + prevBox;
-  return '<div class="dark"><h2>Chiusura del mese</h2><p class="sub" style="margin-top:6px">' + (hasTx(m) ? (monthEnded(k) ? 'Con i movimenti importati il saldo si calcola da solo. Puoi correggerlo con quello della banca.' : 'Il mese è in corso: a fine mese importa i movimenti completi e il saldo residuo verrà calcolato da solo.') : 'Inserisci il saldo reale del conto a fine mese, oppure importa i movimenti: a mese finito il saldo si calcola da solo.') + '</p>' + autoTxt +
-    '<label for="real" style="display:block;font-size:13px;margin-top:16px;color:#C9CCD3">Saldo reale a fine ' + mname(k) + '</label>' +
-    '<div style="display:flex;gap:8px;margin-top:6px"><input id="real" class="field" style="flex:1;height:44px;border:0;font-size:16px;color:var(--ink)" inputmode="decimal" placeholder="es. ' + fmtN(predEnd(k)) + '" value="' + (m.real != null ? esc(fmtN(m.real)) : '') + '" data-act="real">' +
-    '<button class="btn" style="background:#fff;color:var(--ink)" data-act="close">' + (closed ? 'Riapri' : 'Chiudi mese') + '</button></div><div id="close-res">' + closeRes(k) + '</div></div>';
+  const m = M(k), ended = monthEnded(k), pk = addM(k, -1), dd = lastDay(k) + '/' + k.slice(5, 7) + '/' + k.slice(0, 4);
+  const box = 'margin-top:12px;padding:12px;border-radius:12px;background:rgba(255,255,255,.1)';
+  let head, note = '';
+  if (m.bank != null) { head = bankDateOf(k) === monthLast(k) ? 'Saldo certificato dalla banca' : 'Saldo di fine mese, dal saldo certificato del ' + fmtDate(bankDateOf(k)); note = 'Punto fermo: i mesi successivi ripartono da qui.'; }
+  else if (m.realAuto) { head = 'Saldo calcolato dai movimenti'; note = m.realAutoExact ? 'Parte dal saldo reale di fine ' + mname(pk) + '.' : 'È una stima: parte dal saldo previsto di fine ' + mname(pk) + '.'; }
+  else if (hasTx(m)) { head = ended ? 'Saldo dai movimenti' : 'Saldo provvisorio'; note = ended ? '' : 'Il mese è in corso: a fine mese importa i movimenti completi e il saldo si calcola da solo.'; }
+  else { head = 'Saldo previsto'; note = ended ? 'Importa i movimenti o scrivi il saldo della banca per avere quello reale.' : 'In base al budget del mese.'; }
+  const closed = isClosed(k);
+  let s = '<div class="dark"><div class="top"><h2>Saldo di fine ' + mname(k) + '</h2><span class="pill" style="background:' + (closed ? '#A5EBC6;color:#0A3B22' : 'rgba(255,255,255,.15);color:#fff') + '">' + (m.bank != null ? '✓ Certificato' : closed ? 'Mese chiuso' : 'Aperto') + '</span></div>' +
+    '<div style="font-size:12px;color:#C9CCD3;margin-top:10px">' + head + '</div><div class="num" style="font-size:30px;font-weight:600">' + (m.bank != null ? eurC(endOf(k)) : eur(endOf(k))) + '</div>' + (note ? '<div style="font-size:12px;color:#C9CCD3;margin-top:2px">' + note + '</div>' : '');
+  // ti basta il saldo del mese prima
+  const needPrev = hasTx(m) && m.bank == null && !(k === keys()[0] || (M(pk) && isReal(pk)) || m.realAutoExact);
+  if (needPrev) s += '<div style="' + box + '"><div style="font-size:13px;font-weight:600">Ti basta il saldo di fine ' + mname(pk) + '</div><div style="font-size:12px;color:#C9CCD3;margin-top:2px">Scrivilo come lo vedi in banca: il saldo di fine ' + mname(k) + ' diventa esatto.</div><div style="display:flex;gap:8px;margin-top:8px"><input id="prevbal" class="field" style="flex:1;height:40px;border:0;color:var(--ink)" inputmode="decimal" placeholder="Saldo al ' + lastDay(pk) + '/' + pk.slice(5, 7) + '/' + pk.slice(0, 4) + '" aria-label="Saldo di fine ' + mname(pk) + '"><button class="btn sm" style="background:#fff;color:var(--ink)" data-act="setprev" data-k="' + k + '">Usa</button></div></div>';
+  // saldo della banca
+  s += '<div style="' + box + '"><label for="bankbal" style="font-size:13px;font-weight:600;display:block">' + (m.bank != null ? '✓ Certificato con il saldo della banca del ' + fmtDate(bankDateOf(k)) : 'Certifica con il saldo della banca') + '</label><div style="font-size:12px;color:#C9CCD3;margin-top:2px">Va bene il saldo di qualsiasi giorno del mese: da un estratto conto, oppure quello che vedi nell\'app della banca. Scegli il giorno e scrivi il saldo; puoi farlo o correggerlo quando vuoi, anche a mese chiuso.' + (certDue() && certDue().k === k ? ' <b style="color:#fff">È il momento del controllo periodico.</b>' : '') + '</div>' +
+    '<div style="display:flex;gap:8px;margin-top:8px;align-items:center"><span style="font-size:12px;color:#C9CCD3">Giorno</span><input id="bankdate" type="date" class="field" style="height:36px;border:0;color:var(--ink)" min="' + k + '-01" max="' + monthLast(k) + '" value="' + (m.bankDate || (ended ? monthLast(k) : new Date().toISOString().slice(0, 10))) + '" aria-label="Giorno del saldo"></div>' +
+    '<div style="display:flex;gap:8px;margin-top:8px"><input id="bankbal" class="field" style="flex:1;height:40px;border:0;color:var(--ink)" inputmode="decimal" placeholder="Saldo di quel giorno" value="' + (m.bank != null ? m.bank.toFixed(2).replace('.', ',') : '') + '" aria-label="Saldo della banca"><button class="btn sm" style="background:#fff;color:var(--ink)" data-act="setbank" data-k="' + k + '">' + (m.bank != null ? 'Aggiorna' : 'Salva') + '</button>' + (m.bank != null ? '<button class="btn sm" style="background:transparent;color:#C9CCD3;border:1px solid rgba(255,255,255,.25)" data-act="delbank" data-k="' + k + '">Togli</button>' : '') + '</div></div>';
+  // riconciliazione
+  const b = bankInfo(k);
+  if (b && Math.abs(b.diff) >= 1 && !m.bankAck && (hasTx(m) || b.cp.type === 'start')) {
+    const from = b.cp.type === 'start' ? 'il saldo iniziale' : 'il saldo di fine ' + mname(b.cp.k);
+    s += '<div style="margin-top:12px;padding:12px;border-radius:12px;background:#FFF1D6;color:#5A3A06"><div style="font-weight:600;font-size:14px">' + (b.allTx ? 'I conti non tornano di ' + eur(b.diff, true) : 'Differenza di ' + eur(b.diff, true) + ' dal calcolato') + '</div>' +
+      '<div style="font-size:12px;margin-top:4px">' + (b.allTx ? 'Partendo da ' + from + ' (' + eur(b.cp.k ? endOf(b.cp.k) : num(db.startBalance)) + ') e sommando i movimenti di ' + b.span.map(mname).join(', ') + ' si arriva a ' + eurC(computedAt(k)) + ' il ' + fmtDate(bankDateOf(k)) + '. La banca dice ' + eurC(m.bank) + '.' : 'Non tutti i mesi da ' + from + ' hanno i movimenti importati: la differenza può venire anche dal budget previsto.') + '</div>' +
+      '<div style="font-size:12px;margin-top:8px;font-weight:600">Da dove viene?</div><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">';
+    if (b.cp.type !== 'bank') s += '<button class="btn sm" style="background:#fff;color:var(--ink);text-align:left;height:auto;padding:9px 12px;display:block" data-act="fixstart" data-k="' + k + '"><b>Il saldo di partenza era sbagliato</b><br><span style="font-weight:400;font-size:12px">Correggi ' + from + ' di ' + eur(b.diff, true) + ': tutti i mesi in mezzo si riallineano</span></button>';
+    if (b.allTx) s += '<button class="btn sm" style="background:#fff;color:var(--ink);text-align:left;height:auto;padding:9px 12px;display:block" data-act="addrett" data-k="' + k + '"><b>Mancano dei movimenti</b><br><span style="font-weight:400;font-size:12px">Aggiungi a ' + mname(k) + ' una rettifica di ' + eur(b.diff, true) + ', esclusa da spese ed entrate</span></button>';
+    s += '<button class="link" style="color:#5A3A06;text-align:left;padding:4px 0" data-act="bankack" data-k="' + k + '">Lascia così (da ' + mname(addM(k, 1)) + ' si riparte comunque dal saldo della banca)</button></div>';
+    if (b.cp.type === 'bank' && b.allTx) s += '<div style="font-size:12px;margin-top:6px">Anche ' + mname(b.cp.k) + ' è un saldo della banca, quindi la differenza viene da movimenti mancanti o contati due volte in ' + b.span.map(mname).join(', ') + '.</div>';
+    s += '</div>';
+  } else if (b && hasTx(m)) s += '<div style="font-size:12px;margin-top:10px;color:#A5EBC6">✓ ' + (Math.abs(b.diff) < 1 ? 'I movimenti tornano col saldo della banca.' : 'Differenza di ' + eur(b.diff, true) + ' lasciata così.') + '</div>';
+  return s + '<div id="close-res">' + closeRes(k) + '</div></div>';
 }
 function closeRes(k) {
   const m = M(k); if (m.real == null) return '';
@@ -912,7 +978,7 @@ function importPage(k) {
 const monthEnded = (k) => k < nowKey();
 function autoBalance(k) {
   const m = M(k); if (!hasTx(m) || !monthEnded(k)) return false;
-  if (m.closed && m.real != null && !m.realAuto) return false; // saldo inserito a mano: si tiene quello
+  if (m.bank != null || (m.closed && m.real != null && !m.realAuto)) return false; // saldo della banca o scritto a mano: si tiene quello
   const prev = addM(k, -1);
   m.real = Math.round((startOf(k) + m.tx.reduce((a, t) => a + t.imp, 0)) * 100) / 100;
   m.closed = true; m.realAuto = true; m.realAutoExact = k === keys()[0] || (M(prev) ? isReal(prev) : false);
@@ -1000,6 +1066,7 @@ function reportCard(k) {
   // note finali
   const notes = [];
   if (unp.length) notes.push('<b>' + eur(unp.reduce((a, x) => a + x.real, 0)) + '</b> in voci non previste (' + unp.map((x) => esc(x.r.name)).join(', ') + '): valuta se metterle a budget dal mese prossimo.');
+  const rett = m.tx.filter((t) => t.kind === 'rett'); if (rett.length) notes.push('Rettifica col saldo della banca: ' + eur(rett.reduce((a, t) => a + t.imp, 0), true) + ' (non conta come spesa o entrata).');
   if (trasf.length) notes.push(trasf.length + ' trasferimenti tra conti tuoi esclusi (' + eur(trasf.reduce((a, t) => a + t.imp, 0), true) + ').');
   if (c) notes.push('Accantonamenti di ' + eur(c) + ' contati come uscita in entrambi i casi.');
   let quad;
@@ -1090,11 +1157,16 @@ function scenChart(W, H) {
 function liveScen() { const a = document.getElementById('sc-cards'); if (a) { const f = document.activeElement; if (!(f && a.contains(f))) a.innerHTML = scenCards(); } drawCharts(); }
 
 /* ---------- settings ---------- */
+function certSetting() {
+  const v = (db.settings && db.settings.certEvery != null) ? db.settings.certEvery : 3;
+  return '<h2 style="margin-top:24px">Controllo del saldo con la banca</h2><p class="sub">Ogni quanto vuoi che Sparagnapp ti ricordi di confrontare il saldo con quello della banca. Scegli in base a quando ricevi l\'estratto conto o a quando ti va di guardare l\'app della banca.</p>' +
+    '<select class="field" style="margin-top:12px" data-act="certevery" aria-label="Frequenza del controllo">' + [[0, 'Mai, lo faccio quando voglio'], [1, 'Ogni mese'], [2, 'Ogni 2 mesi'], [3, 'Ogni 3 mesi'], [6, 'Ogni 6 mesi'], [12, 'Ogni anno']].map(([n, t]) => '<option value="' + n + '"' + (n === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>';
+}
 function settingsPage() {
   const ks = keys();
   return '<div><h1>Impostazioni</h1><p class="sub">I dati sono salvati solo in questo browser. Esporta un backup ogni tanto, e per spostarli su un altro dispositivo.</p></div>' +
     '<div class="row" style="align-items:flex-start"><div class="card grow"><h2>Saldo iniziale</h2><p class="sub">Saldo del conto all\'inizio di ' + label(ks[0]).toLowerCase() + ', il primo mese.</p><input class="field amt" style="margin-top:12px;width:140px" inputmode="decimal" value="' + esc(fmtN(num(db.startBalance))) + '" data-act="startbal" aria-label="Saldo iniziale">' +
-    '<h2 style="margin-top:24px">Primo mese</h2><p class="sub">Per pianificare un mese precedente a ' + label(ks[0]).toLowerCase() + '.</p><button class="btn ghost sm" style="margin-top:12px" data-act="prepend">Aggiungi ' + label(addM(ks[0], -1)).toLowerCase() + '</button></div>' +
+    '<h2 style="margin-top:24px">Primo mese</h2><p class="sub">Per pianificare un mese precedente a ' + label(ks[0]).toLowerCase() + '.</p><button class="btn ghost sm" style="margin-top:12px" data-act="prepend">Aggiungi ' + label(addM(ks[0], -1)).toLowerCase() + '</button>' + certSetting() + '</div>' +
     '<div class="side"><div class="card"><h2>Backup</h2><p class="sub">JSON con mesi, accantonamenti e scenari.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" data-act="export">Esporta file</button><button class="btn ghost sm" data-act="copy">Copia negli appunti</button><label class="btn ghost sm" style="display:inline-flex;align-items:center;cursor:pointer">Importa<input type="file" accept="application/json,.json" data-act="import" style="display:none"></label></div><textarea class="field" id="paste-json" placeholder="…oppure incolla qui un backup" style="width:100%;height:80px;margin-top:12px;padding:10px;resize:vertical" aria-label="Backup da incollare"></textarea><button class="btn ghost sm" style="margin-top:8px" data-act="pasteimport">Importa testo incollato</button></div>' +
     '<div class="card"><h2>Azzera tutto</h2><p class="sub">Cancella tutti i dati da questo browser.</p><button class="btn sm" style="margin-top:12px;background:var(--red-bg);color:var(--red-ink)" data-act="reset">Azzera</button></div></div></div>';
 }
@@ -1107,7 +1179,7 @@ const val = (id) => (document.getElementById(id) || {}).value || '';
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-act]'); if (!t) return;
   const a = t.dataset.act, k = curMonth();
-  if (['gomonth', 'rfund', 'import', 'impchoice', 'impfile'].includes(a) || t.tagName === 'INPUT' || t.tagName === 'SELECT') return;
+  if (['gomonth', 'rfund', 'import', 'impchoice', 'impfile', 'certevery'].includes(a) || t.tagName === 'INPUT' || t.tagName === 'SELECT') return;
   if (a === 'start') {
     const mk = val('ob-month') || nowKey();
     seed(num(val('ob-bal')), mk);
@@ -1185,10 +1257,31 @@ document.addEventListener('click', (e) => {
   if (a === 'imppaste') { const txt = val('imp-text'); if (!txt.trim()) return; ui.pasteImp = false; startImport(t.dataset.k, txt); return; }
   if (a === 'impconfirm') { const p = ui.pending; if (!p) return; const miss = p.rows.filter((x) => !x.skip && !x.choice).length; const go = () => confirmImport(); if (miss) ask(miss + (miss === 1 ? ' movimento non ha' : ' movimenti non hanno') + ' una voce e non verranno importati. Continuo?', 'Continua', go); else if (hasTx(M(p.k))) ask('Sostituire i movimenti già importati per ' + mname(p.k) + '?', 'Sostituisci', go); else go(); return; }
   if (a === 'txclear') { const kk = t.dataset.k; ask('Rimuovere i movimenti importati di ' + mname(kk) + '? Le voci create dall\'import restano.', 'Rimuovi', () => { const mm = M(kk); delete mm.tx; if (mm.realAuto) { mm.real = null; mm.closed = false; delete mm.realAuto; } save(); render(); }, true); return; }
+  if (a === 'setbank') {
+    const kk = t.dataset.k, v = val('bankbal').trim(); if (!v) { document.getElementById('bankbal').focus(); return; }
+    const m = M(kk); let d = val('bankdate') || monthLast(kk); if (d < kk + '-01' || d > monthLast(kk)) d = monthLast(kk);
+    m.bank = num(v); if (d === monthLast(kk)) delete m.bankDate; else m.bankDate = d; m.closed = monthEnded(kk); m.real = Math.round(bankEnd(kk) * 100) / 100; delete m.realAuto; delete m.bankAck; save(); render(); return;
+  }
+  if (a === 'delbank') { const m = M(t.dataset.k); delete m.bank; delete m.bankAck; delete m.bankDate; m.real = null; m.closed = false; if (hasTx(m)) autoBalance(t.dataset.k); save(); render(); return; }
+  if (a === 'bankack') { M(t.dataset.k).bankAck = true; save(); render(); return; }
+  if (a === 'fixstart') {
+    const kk = t.dataset.k, b = bankInfo(kk); if (!b) return;
+    const what = b.cp.type === 'start' ? 'il saldo iniziale' : 'il saldo di fine ' + mname(b.cp.k);
+    ask('Correggere ' + what + ' di ' + eur(b.diff, true) + '? I saldi dei mesi in mezzo si ricalcolano.', 'Correggi', () => {
+      if (b.cp.type === 'start') db.startBalance = Math.round((num(db.startBalance) + b.diff) * 100) / 100;
+      else { const pm = M(b.cp.k); pm.real = Math.round((pm.real + b.diff) * 100) / 100; }
+      save(); render();
+    }); return;
+  }
+  if (a === 'addrett') {
+    const kk = t.dataset.k, b = bankInfo(kk), m = M(kk); if (!b) return;
+    m.tx = (m.tx || []).filter((x) => x.kind !== 'rett'); m.tx.push({ id: uid(), data: bankDateOf(kk), desc: 'Differenza col saldo della banca', orig: '', imp: b.diff, kind: 'rett' });
+    save(); render(); return;
+  }
   if (a === 'setprev') {
     const kk = t.dataset.k, v = val('prevbal').trim(); if (!v) { document.getElementById('prevbal').focus(); return; }
     const pk = addM(kk, -1), n = num(v);
-    if (M(pk)) { const pm = M(pk); pm.real = n; pm.closed = true; delete pm.realAuto; } else db.startBalance = n;
+    if (M(pk)) { const pm = M(pk); pm.bank = n; pm.real = n; pm.closed = true; delete pm.realAuto; } else db.startBalance = n;
     if (M(kk).realAuto === undefined && monthEnded(kk)) autoBalance(kk);
     save(); render(); return;
   }
@@ -1222,6 +1315,7 @@ document.addEventListener('input', (e) => {
 document.addEventListener('change', (e) => {
   const t = e.target; const a = t.dataset && t.dataset.act; if (!a) return; const k = curMonth();
   if (a === 'gomonth') { location.hash = '#mese-' + t.value; return; }
+  if (a === 'certevery') { db.settings = db.settings || {}; db.settings.certEvery = Number(t.value); save(); return; }
   if (a === 'impchoice' && ui.pending) { const x = ui.pending.rows.find((y) => y.i === Number(t.dataset.i)); if (x) { x.choice = t.value; if (t.value !== 'n' && x.conf === 'bassa') x.conf = 'media'; } softRender(); return; }
   if (a === 'impskip' && ui.pending) { const x = ui.pending.rows.find((y) => y.i === Number(t.dataset.i)); if (x) x.skip = !t.checked; softRender(); return; }
   if (a === 'impfile') { const file = t.files && t.files[0]; const kk = t.dataset.k; if (file) file.text().then((txt) => startImport(kk, txt)); return; }
@@ -1268,6 +1362,7 @@ let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTime
 // mesi finiti con movimenti importati prima di questa versione: si chiudono col saldo calcolato
 function closeImportedMonths() {
   if (!db || !db.months) return; let changed = false;
+  keys().forEach((k) => { const m = M(k); if (m.closed && m.real != null && !m.realAuto && m.bank == null) { m.bank = m.real; changed = true; } }); // un saldo scritto a mano è quello della banca
   keys().forEach((k) => {
     const m = M(k); if (!hasTx(m) || !monthEnded(k) || m.closed) return;
     if (m.real != null) { m.closed = true; changed = true; } // saldo già presente ma mese non chiuso

@@ -12,143 +12,153 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sparagnapp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#F1F3EE; --card:#fff; --line:#E3E7E0; --line2:#EEF1EB; --ink:#14201A; --deep:#10261C; --ink2:#4A4F5A; --mute:#5A5F6A; --field:#DADAD3;
-  --blue:#2448C9; --blue-ink:#16318F; --blue-bg:#E3E9FB; --blue-soft:#8FA3E8;
-  --green:#0F7A48; --green-ink:#0E6B3F; --green-bg:#E6F4EC;
-  --red:#EF6B5E; --red-ink:#B42318; --red-bg:#FBE9E7;
-  --amber-ink:#8A4A0B; --amber-bg:#FCEBDD; --diff-bg:#FFF1D6; --diff-bd:#F0D9A8;
+  --bg:#F4F5F2; --card:#fff; --line:#E5E8E3; --line2:#EFF1ED; --ink:#121A15; --deep:#10261C; --ink2:#46504A; --mute:#6A736D; --field:#D7DBD5;
+  --blue:#2F5BD3; --blue-ink:#1D3F9E; --blue-bg:#E9EFFC; --blue-soft:#9DB2EC;
+  --green:#13804F; --green-ink:#0E6B3F; --green-bg:#E4F2EA;
+  --red:#E5604F; --red-ink:#B42318; --red-bg:#FCEBE8;
+  --amber:#D98A1E; --amber-ink:#8A4A0B; --amber-bg:#FDF0DE; --diff-bg:#FFF1D6; --diff-bd:#F0D9A8;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased}
 a{color:var(--blue);text-decoration:none}a:hover{color:var(--blue-ink)}
-h1,h2,h3,.num{font-family:'Space Grotesk',Inter,sans-serif}
-h1{margin:0;font-size:30px;font-weight:600}
-h2{margin:0;font-size:18px;font-weight:600}
-button{font:inherit;cursor:pointer}
-input,select{font:inherit;color:inherit}
-input:focus,select:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
-.wrap{max-width:1240px;margin:0 auto;padding:14px 16px 18px;display:flex;flex-direction:column;gap:14px}
-.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:inline-flex;align-items:center;gap:2px;font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-weight:600;font-size:22px;letter-spacing:-.01em;color:var(--ink);line-height:1}
-.brand:hover{color:var(--ink)}
-.brand .wm{padding-left:1px}.brand .wm b{color:#1E9E63;font-weight:600}
-.logo{width:34px;height:34px;flex-shrink:0;display:block}.logo svg{display:block;width:100%;height:100%}
-nav{display:flex;flex-wrap:wrap;gap:4px;font-size:14px;font-weight:500}
-nav a{padding:10px 13px;border-radius:10px;color:var(--ink2)}
+h1{margin:0;font-size:24px;font-weight:650;letter-spacing:-.02em}
+h2{margin:0;font-size:14px;font-weight:600;letter-spacing:-.005em}
+h3{margin:0;font-size:13px;font-weight:600}
+.num,.v,.big{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.wrap{max-width:1240px;margin:0 auto;padding:14px 18px 22px;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:inline-flex;align-items:center;gap:2px;font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-weight:600;font-size:21px;letter-spacing:-.01em;color:var(--ink);line-height:1}
+.brand:hover{color:var(--ink)}.brand .wm{padding-left:1px}.brand .wm b{color:#1E9E63;font-weight:600}
+.logo{width:32px;height:32px;flex-shrink:0;display:block}.logo svg{display:block;width:100%;height:100%}
+nav{display:flex;flex-wrap:wrap;gap:2px;font-size:13px;font-weight:500;background:#fff;border:1px solid var(--line);border-radius:12px;padding:3px}
+nav a{padding:8px 12px;border-radius:9px;color:var(--ink2)}nav a:hover{color:var(--ink);background:var(--line2)}
 nav a.on{background:var(--deep);color:#fff}
-.card{background:var(--card);border:1px solid rgba(20,32,26,.04);border-radius:20px;padding:18px;box-shadow:0 1px 2px rgba(20,32,26,.04),0 8px 24px -8px rgba(20,32,26,.08)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 1px 2px rgba(16,24,20,.03)}
 .sub{color:var(--mute);font-size:13px;margin:4px 0 0}
 .small{font-size:12px;color:var(--mute)}
 .row{display:flex;flex-wrap:wrap;gap:12px}
 .grow{flex:999 1 540px;min-width:0}
 .side{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:12px}
-.col{display:flex;flex-direction:column;gap:12px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-.kpi{border-radius:18px;padding:16px 18px;border:1px solid rgba(20,32,26,.04);background:#fff;box-shadow:0 1px 2px rgba(20,32,26,.04),0 8px 24px -8px rgba(20,32,26,.08)}
-.kpi .l{font-size:13px;opacity:.85}.kpi .v{font-family:'Space Grotesk';font-size:26px;font-weight:600;margin-top:4px}.kpi .s{font-size:12px;opacity:.8;margin-top:2px}
-.btn{height:44px;border:0;border-radius:12px;padding:0 16px;background:var(--deep);color:#fff;font-weight:600;font-size:14px}
-.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--field)}
-.btn.sm{height:40px;border-radius:10px;font-size:13px;padding:0 14px}
-.link{border:0;background:transparent;color:var(--blue);font-size:13px;font-weight:500;padding:10px 0}
-.icon{width:40px;height:40px;border:0;background:transparent;color:#8A8F99;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.sh{display:flex;align-items:center;gap:6px;min-height:24px}.sh .sp{flex:1}
+.ph{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}
+.info{width:18px;height:18px;border-radius:50%;border:1px solid var(--field);background:#fff;color:var(--mute);font-size:11px;font-weight:600;font-style:italic;font-family:Georgia,serif;display:inline-flex;align-items:center;justify-content:center;padding:0;flex-shrink:0;line-height:1}
+.info:hover,.info.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.chip-green{background:var(--green-bg);color:var(--green-ink)}.chip-blue{background:var(--blue-bg);color:var(--blue-ink)}.chip-amber{background:var(--amber-bg);color:var(--amber-ink)}.chip-grey{background:var(--line2);color:var(--ink2)}.chip-red{background:var(--red-bg);color:var(--red-ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 15px;min-width:0}
+.kpi .l{font-size:12px;color:var(--mute);font-weight:500;display:flex;align-items:center;gap:5px}
+.kpi .v{font-size:23px;font-weight:650;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .s{font-size:12px;color:var(--mute);margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.btn{height:40px;border:0;border-radius:10px;padding:0 14px;background:var(--deep);color:#fff;font-weight:600;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{filter:brightness(1.15);color:#fff}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--field)}.btn.ghost:hover{background:var(--line2);filter:none;color:var(--ink)}
+.btn.sm{height:34px;border-radius:9px;font-size:12.5px;padding:0 12px}
+.link{border:0;background:transparent;color:var(--blue);font-size:13px;font-weight:500;padding:8px 0}
+.icon{width:34px;height:34px;border:0;background:transparent;color:#9AA19C;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 .icon:hover{background:var(--line2);color:var(--ink)}
-.arrow{width:44px;height:44px;border-radius:12px;background:#fff;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
-.field{height:40px;border:1px solid var(--field);border-radius:10px;padding:0 10px;background:#fff;font-size:14px;min-width:0}
-.amt{width:96px;text-align:right;font-variant-numeric:tabular-nums}
-.bare{border:1px solid transparent;background:transparent;border-radius:8px;padding:4px 6px;margin-left:-6px;font-size:14px;width:100%;min-width:0}
+.arrow{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.92);border:0;display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
+.field{height:36px;border:1px solid var(--field);border-radius:9px;padding:0 10px;background:#fff;font-size:13.5px;min-width:0}
+.amt{width:92px;text-align:right;font-variant-numeric:tabular-nums}
+.bare{border:1px solid transparent;background:transparent;border-radius:7px;padding:3px 6px;margin-left:-6px;font-size:13.5px;width:100%;min-width:0}
 .bare:hover{border-color:var(--line)}.bare:focus{background:#fff;border-color:var(--field)}
-.gtitle{font-family:'Space Grotesk';font-size:18px;font-weight:600}
-.pill{display:inline-flex;align-items:center;border:0;font-size:11px;font-weight:600;padding:4px 8px;border-radius:999px;white-space:nowrap}
-.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;display:inline-block}
+.gtitle{font-size:14px;font-weight:600}
+.pill{display:inline-flex;align-items:center;border:0;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;display:inline-block}
 .vrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line2)}
-.vname{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.vmeta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px}
-.mini{height:28px;border:1px solid transparent;border-radius:8px;font-size:12px;padding:0 4px;background:transparent;color:var(--mute);max-width:170px;cursor:pointer}.mini:hover{border-color:var(--line);background:#fff}
-.addbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;margin-top:8px;background:var(--bg);border-radius:12px}
-.banner{display:flex;align-items:flex-start;gap:10px;background:var(--blue-bg);color:var(--blue-ink);border-radius:14px;padding:12px 16px;font-size:13px}
-.dark{background:var(--ink);color:#fff;border-radius:16px;padding:18px}
-.dark .sub{color:#C9CCD3}
-.bar{background:var(--line2);border-radius:4px;height:10px;overflow:hidden}
+.vname{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.vmeta{display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;font-size:11.5px;color:var(--mute)}
+.mini{height:24px;border:1px solid transparent;border-radius:7px;font-size:11.5px;padding:0 4px;background:transparent;color:var(--mute);max-width:170px;cursor:pointer}.mini:hover{border-color:var(--line);background:#fff}
+.addbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;margin-top:8px;background:var(--bg);border-radius:10px}
+.note{display:flex;align-items:center;gap:8px;color:var(--ink2);font-size:12.5px;padding:0 2px}
+.box{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg)}
+.box.warn{background:#FFF6E8;border:1px solid #F3DDB5}
+.bar{background:var(--line2);border-radius:4px;height:8px;overflow:hidden}
 .bar>div{height:100%;border-radius:4px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mute)}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
-.seg{display:flex;gap:4px;background:rgba(20,32,26,.07);padding:4px;border-radius:12px;font-size:13px;font-weight:500}
-.seg button{border:0;padding:9px 13px;border-radius:9px;background:transparent;color:var(--ink2)}
-.seg button.on{background:#fff;color:var(--ink)}
-.empty{padding:28px 12px;text-align:center;color:var(--mute);font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+.seg{display:inline-flex;gap:2px;background:#fff;border:1px solid var(--line);padding:3px;border-radius:10px;font-size:12.5px;font-weight:500}
+.seg button{border:0;padding:6px 11px;border-radius:7px;background:transparent;color:var(--ink2)}
+.seg button.on{background:var(--deep);color:#fff}
+.empty{padding:22px 10px;text-align:center;color:var(--mute);font-size:13px}
 .tablebox{overflow-x:auto}
 [data-chart] svg{display:block;overflow:visible}
-[data-chart] text{font-family:Inter,sans-serif;font-size:11px;fill:var(--mute)}
-
-.modal{position:fixed;inset:0;z-index:60;background:rgba(22,24,29,.35);display:flex;align-items:center;justify-content:center;padding:20px}
-.hero{position:relative;overflow:hidden;border-radius:20px;padding:16px 18px 22px;min-height:150px;display:flex;align-items:flex-end}
+[data-chart] text{font-family:Inter,sans-serif;font-size:10.5px;fill:var(--mute)}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(18,26,21,.35);display:flex;align-items:center;justify-content:center;padding:20px}
+.hero{position:relative;overflow:hidden;border-radius:16px;padding:14px 16px;min-height:112px;display:flex;align-items:flex-end}
 .hero .fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .hero-in{position:relative;z-index:1;width:100%}
-.hero-tag{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.85;margin:0 0 8px 2px}
-.hero h1{color:inherit;text-shadow:0 1px 12px rgba(0,0,0,.08)}
-.hero select{color:var(--ink)}
-.hero .arrow{background:rgba(255,255,255,.9);border-color:transparent}
+.hero-tag{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.8;margin:0 0 6px 2px}
+.hero h1{color:inherit;font-size:26px}
+.hero select{color:var(--ink);border:0;background:rgba(255,255,255,.92)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.dhero{min-height:0;display:block;padding:14px 18px 14px}
-.dhero .fx{inset:0 0 auto 0;height:calc(100% - 98px)}
-.dhero h1{font-size:26px;margin-top:2px}
-.dhero .seg{background:rgba(255,255,255,.18)}.dhero .seg button{color:inherit;opacity:.85}.dhero .seg button.on{background:#fff;color:var(--ink);opacity:1}
-.kgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
-.kt{border-radius:14px;padding:11px 14px;min-width:0;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.kt .l{font-size:12px;opacity:.8}.kt .v{font-family:'Space Grotesk',Inter,sans-serif;font-size:22px;font-weight:600;margin-top:2px;white-space:nowrap}.kt .s{font-size:12px;margin-top:1px;opacity:.85}
-@media (max-width:1080px){.kgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:700px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.kgrid .kt:first-child{grid-column:span 2}.dhero .fx{height:110px}}
-.rep h3{margin:0;font-size:15px;font-family:'Space Grotesk',Inter,sans-serif}
-.verdict{display:flex;gap:14px;align-items:center;border-radius:16px;padding:14px 16px;margin-top:14px}
-.verdict .vi{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
-.verdict .vt{font-family:'Space Grotesk',Inter,sans-serif;font-size:20px;font-weight:600}
-.verdict .vs{font-size:14px;color:var(--ink2);margin-top:2px}.verdict .vs b{color:var(--ink)}
-.cmps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
-.cmp{border:1px solid var(--line);border-radius:14px;padding:12px 14px}.cmp .l{font-weight:600;font-size:14px}
-.cb{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:8px}.cb span{width:52px;color:var(--mute)}.cb .bar{flex:1;height:8px}.cb b{width:64px;text-align:right;font-size:13px}
-.dvh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px;margin-top:20px}
-.dgrp{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin:14px 0 2px}
+.rep h3{font-size:13px}
+.verdict{display:flex;gap:12px;align-items:center;border-radius:12px;padding:12px 14px;margin-top:12px}
+.verdict .vi{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.verdict .vt{font-size:18px;font-weight:650;letter-spacing:-.01em}
+.verdict .vs{font-size:13px;color:var(--ink2);margin-top:1px}.verdict .vs b{color:var(--ink)}
+.cmps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.cmp{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.cmp .l{font-weight:600;font-size:13px}
+.cb{display:flex;align-items:center;gap:8px;font-size:11.5px;margin-top:7px}.cb span{width:50px;color:var(--mute)}.cb .bar{flex:1;height:7px}.cb b{width:62px;text-align:right;font-size:12.5px;font-variant-numeric:tabular-nums}
+.dvh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-top:16px}
+.dgrp{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin:12px 0 2px}
 details.dv{border-top:1px solid var(--line2)}
-details.dv summary{list-style:none;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 96px;gap:12px;align-items:center;padding:9px 0;cursor:pointer}
+details.dv summary{list-style:none;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 92px;gap:12px;align-items:center;padding:8px 4px;cursor:pointer;border-radius:8px}
 details.dv summary::-webkit-details-marker{display:none}
-details.dv summary:hover{background:var(--line2);border-radius:8px}
-.dn{display:flex;flex-direction:column;min-width:0}.dn .nm{font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+details.dv summary:hover{background:var(--line2)}
+.dn{display:flex;flex-direction:column;min-width:0}.dn .nm{font-size:13.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dn .nm::after{content:' ›';color:var(--mute)}details[open] .dn .nm::after{content:' ⌄'}
-.dbar{position:relative;height:12px}.dbar .axis{position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:#B9BEC7}.dbar .seg{position:absolute;top:0;bottom:0;border-radius:3px}
-.dd{text-align:right;display:flex;flex-direction:column;line-height:1.2}.dd b{font-size:14px}.dd span{font-size:11px;opacity:.85}
-.txl{padding:2px 0 10px;font-size:13px}.txl>div{display:grid;grid-template-columns:44px 1fr auto;gap:8px;padding:3px 0;color:var(--ink2)}
-.ein{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 96px;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line2);font-size:14px}.ein>b{text-align:right}
-.repnotes{margin-top:14px;padding-top:12px;border-top:1px solid var(--line2);display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink2)}
-@media (max-width:700px){.cmps{grid-template-columns:1fr}details.dv summary,.ein{grid-template-columns:minmax(0,1fr) 84px}.dbar{grid-column:1/-1;grid-row:2}.verdict .vt{font-size:17px}}
-#tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;line-height:1.45;padding:8px 10px;border-radius:8px;white-space:pre;display:none;box-shadow:0 4px 16px rgba(0,0,0,.18)}
-.hit{fill:transparent;cursor:crosshair}.hit:hover{fill:rgba(22,24,29,.04)}
-.onb{max-width:520px;margin:6vh auto 0}
-.onb label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
-.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-top:16px;color:var(--ink)}
-.check input{width:20px;height:20px;margin-top:1px}
+.dbar{position:relative;height:10px}.dbar .axis{position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:#B9BEC7}.dbar .seg{position:absolute;top:0;bottom:0;border-radius:3px;padding:0;border:0}
+.dd{text-align:right;display:flex;flex-direction:column;line-height:1.2}.dd b{font-size:13.5px;font-variant-numeric:tabular-nums}.dd span{font-size:10.5px;opacity:.85}
+.txl{padding:2px 4px 10px;font-size:12.5px}.txl>div{display:grid;grid-template-columns:44px 1fr auto;gap:8px;padding:3px 0;color:var(--ink2)}
+.ein{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 92px;gap:12px;align-items:center;padding:8px 4px;border-top:1px solid var(--line2);font-size:13.5px}.ein>b{text-align:right}
+.repnotes{margin-top:12px;padding-top:10px;border-top:1px solid var(--line2);display:flex;flex-wrap:wrap;gap:6px}
+#tip{position:fixed;z-index:70;pointer-events:none;background:#121A15;color:#fff;font-size:12px;line-height:1.45;padding:8px 10px;border-radius:8px;white-space:pre;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+#tip.wide{white-space:normal;max-width:280px}
+.hit{fill:transparent;cursor:crosshair}.hit:hover{fill:rgba(18,26,21,.04)}
+.onb{max-width:500px;margin:6vh auto 0}
+.onb label{display:block;font-size:12.5px;color:var(--mute);margin:14px 0 6px}
 .dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
-.s12{grid-column:span 12}.s8{grid-column:span 8}.s4{grid-column:span 4}
-.dash .card{padding:14px 16px}.dash h2{font-size:16px}
-.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0!important}
-.st{padding:11px 16px;border-left:1px solid var(--line2);min-width:0}.st:first-child{border-left:0}
-.st .l{font-size:12px;color:var(--mute)}.st .v{font-size:22px;font-weight:600;margin-top:2px;white-space:nowrap}.st .s{font-size:12px;color:var(--mute);margin-top:1px}
-.chart{position:relative;overflow:hidden}
+.s12{grid-column:span 12}.s8{grid-column:span 8}.s6{grid-column:span 6}.s4{grid-column:span 4}
+.dash .card{padding:14px 16px}
+.k4{grid-template-columns:repeat(4,minmax(0,1fr))}.k5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;align-items:start}
+.big{font-size:28px;font-weight:650}
+.kv{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--ink2);padding:2px 0}.kv b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 nav a svg,nav .short{display:none}
-@media (max-width:1080px){.s8{grid-column:span 12}.s4{grid-column:span 6}.strip{grid-template-columns:repeat(3,minmax(0,1fr))}.st:nth-child(4){border-left:0}.st:nth-child(n+4){border-top:1px solid var(--line2)}}
+@media (max-width:1080px){.s8,.s6{grid-column:span 12}.s4{grid-column:span 6}.k5{grid-template-columns:repeat(3,minmax(0,1fr))}.mgrid{grid-template-columns:1fr}.mgrid>aside{order:-1}}
 @media (max-width:700px){
-  .s4{grid-column:span 12}.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.st{border-left:0!important;border-top:1px solid var(--line2)}.st:first-child{grid-column:span 2;border-top:0}.st:nth-child(2n+1):not(:first-child){border-left:1px solid var(--line2)!important}
-  .st .v{font-size:21px}
-  .dash>*{order:2}.dash>.strip{order:0}.dash>.tm{order:1}
-  nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-  nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:6px 2px;border-radius:10px}
+  .s4{grid-column:span 12}.dash>.tm{order:-1}.k5 .kpi:last-child{grid-column:span 2}.rep .cmps{display:none}.hero select{display:none}.k4,.k5{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .v{font-size:20px}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border:0;border-top:1px solid var(--line);border-radius:0;justify-content:space-around;gap:0;padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
+  nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;padding:5px 2px;border-radius:10px}
   nav a.on{background:transparent;color:var(--green)}nav a svg,nav .short{display:block}nav .full{display:none}
-  .wrap{padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .wrap{padding:calc(12px + env(safe-area-inset-top)) 12px calc(90px + env(safe-area-inset-bottom))}
+  .cmps{grid-template-columns:1fr}details.dv summary,.ein{grid-template-columns:minmax(0,1fr) 84px}.dbar{grid-column:1/-1;grid-row:2}.verdict .vt{font-size:16px}
+  h1{font-size:21px}.hero h1{font-size:22px}.amt{width:82px}.card{padding:13px}
 }
-@media (max-width:560px){h1{font-size:24px}.amt{width:84px}.kpi .v{font-size:22px}.card{padding:14px}}
+.banner{display:flex;align-items:flex-start;gap:8px;background:var(--blue-bg);color:var(--blue-ink);border-radius:10px;padding:10px 12px;font-size:12.5px}
+.dark{background:var(--deep);color:#fff;border-radius:14px;padding:16px}.dark .sub{color:#C9CCD3}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;margin-top:14px;color:var(--ink)}.check input{width:18px;height:18px;margin-top:1px}
+.tm-hero{position:relative;overflow:hidden;margin:-14px -16px 12px;padding:14px 16px 12px;border-radius:14px 14px 0 0}
+.tm-hero .fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.tm-hero>*:not(canvas){position:relative;z-index:1}
+.alerts{display:flex;flex-direction:column;gap:6px}
+.alert{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:10px;padding:9px 12px;font-size:13px}
+.alert .sp{flex:1}.alert a{font-weight:600;white-space:nowrap}
+.state{display:inline-flex;align-items:center;gap:5px}
+.sdot{width:7px;height:7px;border-radius:50%;display:inline-block}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:8px 0;color:var(--ink)}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:'›';margin-left:auto;color:var(--mute);transition:transform .15s}details.fold[open]>summary::after{transform:rotate(90deg)}
+.steps{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.stp{display:flex;align-items:center;gap:10px}.stp .n{width:20px;height:20px;border-radius:50%;background:var(--line2);color:var(--ink2);font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 </style>
 </head>
 <body>
@@ -307,25 +317,6 @@ function monthNums(k) {
   if (isClosed(k)) { save = m.real - startOf(k) - c + fundSpend(m); if (!real) { real = true; src = 'saldo'; } }
   return { k, real, src, a, sp, c, save, pa, psp, psave, hasTx: hasTx(m) };
 }
-function realOverview(ks) {
-  const R = ks.map(monthNums).filter((x) => x.real);
-  let s = '<div class="top"><h2>Previsto vs reale</h2>' + (R.length ? '<span class="small">' + R.length + (R.length === 1 ? ' mese reale' : ' mesi reali') + '</span>' : '') + '</div>';
-  if (!R.length) return s + '<div class="empty" style="padding:18px 6px">Ancora nessun mese con dati reali.<br>Importa i movimenti della banca o chiudi un mese col saldo reale per vedere qui se rispetti il budget.<br><a class="btn ghost sm" style="display:inline-flex;align-items:center;margin-top:12px" href="#mese-' + curKey() + '">Vai al mese</a></div>';
-  const tot = R.reduce((a, x) => a + (x.save - x.psave), 0);
-  s += '<div style="display:flex;align-items:baseline;gap:8px;margin-top:6px"><span class="num" style="font-size:24px;font-weight:600;color:' + (tot >= 0 ? 'var(--green-ink)' : 'var(--red-ink)') + '">' + eur(tot, true) + '</span><span class="small">di risparmio rispetto al budget, in totale</span></div>';
-  charts.push(['pvr', (W, H) => pvrChart(R, W, H)]);
-  s += '<div data-chart="pvr" style="height:112px;margin-top:6px"></div>';
-  // voci da tenere d'occhio (solo mesi con movimenti)
-  const T = ks.filter((k) => hasTx(M(k))), stat = {};
-  T.forEach((k) => { const m = M(k); m.groups.forEach((g) => { if (g.type !== 'out') return; g.rows.forEach((r) => { const real = rowReal(m, g, r) || 0, bud = num(r.amount), key = r.name.trim(); const o = stat[key] || (stat[key] = { n: key, over: 0, months: 0, sum: 0, unp: !!r.unplanned }); o.months++; const d = real - bud; o.sum += d; if (d >= 1) o.over++; }); }); });
-  const watch = Object.values(stat).filter((x) => x.over > 0).sort((a, b) => b.sum - a.sum).slice(0, 3);
-  if (T.length) {
-    s += '<div class="small" style="font-weight:600;color:var(--ink2);margin-top:8px">Voci da tenere d\'occhio</div>';
-    if (!watch.length) s += '<div class="small" style="margin-top:4px">Nessuna voce sopra il budget. Ottimo.</div>';
-    else s += watch.map((x) => '<div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:5px 0;border-top:1px solid var(--line2)"><span>' + esc(x.n) + ' <span class="small">· sopra ' + x.over + '/' + T.length + (T.length === 1 ? ' mese' : ' mesi') + (x.unp ? ', non a budget' : '') + '</span></span><b style="color:var(--red-ink)">' + eur(x.sum / T.length, true) + '/mese</b></div>').join('');
-  }
-  return s;
-}
 function pvrChart(R, W, H) {
   const B = 18, T = 16, n = R.length, slot = W / Math.max(n, 3), bw = Math.max(8, Math.min(18, slot / 3.2));
   const vals = R.flatMap((x) => [x.save, x.psave]), hi = Math.max(0, ...vals), lo = Math.min(0, ...vals), span = Math.max(1, hi - lo);
@@ -362,58 +353,96 @@ function flowChart(ks, W, H) {
   return s + '</svg>';
 }
 
+/* ---------- stato del saldo e componenti ---------- */
+const info = (t) => '<button type="button" class="info" data-info="' + esc(t) + '" aria-label="Informazioni">i</button>';
+function balState(k) { // un solo stato per mese: Previsto → In corso / Reale → Verificato
+  const m = M(k);
+  if (legacyBank(k)) return { id: 'check', t: 'Da confermare', c: 'amber', tip: 'Saldo salvato da una versione precedente: conferma se è quello della banca.' };
+  if (m.bank != null) return { id: 'bank', t: '✓ Verificato', c: 'green', tip: 'Confermato con la banca il ' + fmtDate(bankDateOf(k)) + '.\nI mesi dopo ripartono da qui.' };
+  if (hasTx(m)) {
+    if (!monthEnded(k)) return { id: 'live', t: 'In corso', c: 'blue', tip: 'Calcolato dai movimenti importati finora.' };
+    const est = m.realAuto && !m.realAutoExact;
+    return { id: 'real', t: est ? 'Reale · stima' : 'Reale', c: est ? 'amber' : 'blue', tip: est ? 'Dai movimenti, ma parte da un saldo previsto.\nInserisci il saldo di fine mese precedente per renderlo esatto.' : 'Calcolato dai movimenti della banca.' };
+  }
+  if (isClosed(k)) return { id: 'real', t: 'Reale', c: 'blue', tip: 'Saldo reale inserito.' };
+  return { id: 'plan', t: 'Previsto', c: 'grey', tip: 'Stima dal budget.\nDiventa reale importando i movimenti, verificato confermandolo con la banca.' };
+}
+const chip = (s) => '<span class="chip chip-' + s.c + '" data-tip="' + esc(s.tip) + '">' + s.t + '</span>';
+const kpiI = (l, v, s, it, dot) => '<div class="kpi"><div class="l">' + (dot ? '<span class="dot" style="background:' + dot + '"></span>' : '') + l + (it ? info(it) : '') + '</div><div class="v">' + v + '</div><div class="s">' + s + '</div></div>';
+const colr = (v, t) => '<span style="color:' + (v >= 0 ? 'var(--green-ink)' : 'var(--red-ink)') + '">' + t + '</span>';
+const fmt1 = (n) => (Math.round(n * 10) / 10).toString().replace('.', ',');
+function alerts() {
+  const ks = keys(), n = nowKey(), last = ks[ks.length - 1], A = [];
+  const leg = ks.filter(legacyBank); if (leg.length) A.push(['Saldi di ' + leg.map(mname).join(', ') + ' da confermare', '#mese-' + leg[0], 'Conferma']);
+  const due = certDue(); if (due) A.push(['Verifica il saldo con la banca: l\'ultima volta ' + (due.last ? 'a ' + mname(due.last) : 'mai'), '#mese-' + due.k, 'Verifica']);
+  const todo = ks.filter((k) => monthEnded(k) && !isReal(k) && k >= addM(n, -1));
+  if (todo.length) A.push([label(todo[todo.length - 1]) + ' è finito: importa i movimenti', '#mese-' + todo[todo.length - 1], 'Importa']);
+  if (!ks.includes(n) && n > last) A.push([label(n) + ' non è ancora pianificato', '#mese-' + addM(last, 1), 'Pianifica']);
+  return A.length ? '<div class="alerts">' + A.map(([t, h, b]) => '<div class="alert"><span class="sp">' + t + '</span><a href="' + h + '">' + b + ' →</a></div>').join('') + '</div>' : '';
+}
+
+/* ---------- home ---------- */
 function homePage() {
   const all = keys(); const ks = ui.range ? all.slice(-ui.range) : all;
-  const w = currentWealth(), st = ks.map(monthStats);
-  const totInc = st.reduce((a, x) => a + x.a, 0), totSave = st.reduce((a, x) => a + x.save, 0), totOut = st.reduce((a, x) => a + x.o, 0);
-  const avgSave = totSave / ks.length, avgOut = totOut / ks.length, first = startOf(ks[0]);
-  const delta = w.v - first;
+  const w = currentWealth(), N = ks.map(monthNums);
+  const totInc = N.reduce((a, x) => a + x.a, 0), totSave = N.reduce((a, x) => a + x.save, 0), totOut = N.reduce((a, x) => a + x.sp + x.c, 0);
+  const avgSave = totSave / ks.length, avgOut = totOut / ks.length, delta = w.v - startOf(ks[0]);
+  const R = N.filter((x) => x.real), dev = R.reduce((a, x) => a + (x.save - x.psave), 0);
   charts.push(['wealth', (W, H) => wealthChart(ks, W, H)], ['flow', (W, H) => flowChart(ks, W, H)]);
-  const se = SEASON[Number(nowKey().split('-')[1])], dk = se.ink === '#fff';
-  const pos = dk ? '#A5EBC6' : 'var(--green-ink)', neg = dk ? '#FFB8AC' : 'var(--red-ink)';
-  const tile = (l, v, sub, sc, tipTxt) => '<div class="kt" title="' + esc(tipTxt || '') + '" style="background:' + (dk ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.72)') + '"><div class="l">' + l + '</div><div class="v">' + v + '</div><div class="s"' + (sc ? ' style="color:' + sc + ';font-weight:600;opacity:1"' : '') + '>' + sub + '</div></div>';
-  const hr = new Date().getHours(), greet = hr < 13 ? 'Buongiorno' : hr < 18 ? 'Buon pomeriggio' : 'Buonasera';
-  let h = '<section class="hero dhero" style="background:' + se.bg + ';color:' + se.ink + '"><canvas class="fx" data-fx="' + se.fx + '" aria-hidden="true"></canvas><div class="hero-in">' +
-    '<div class="top" style="align-items:flex-start"><div><div class="hero-tag">' + greet + ' · ' + se.tag + '</div><h1>Panoramica</h1><div style="font-size:13px;opacity:.8;margin-top:2px">' + label(ks[0]) + ' – ' + label(ks[ks.length - 1]) + ' · ' + ks.length + ' mesi · ' + st.filter((x) => x.real).length + ' con dati reali</div></div>' +
-    '<div class="seg" role="group" aria-label="Periodo">' + [[6, '6 mesi'], [12, '12 mesi'], [0, 'Tutto']].map(([v, t]) => '<button data-act="range" data-v="' + v + '" class="' + (ui.range === v ? 'on' : '') + '" aria-pressed="' + (ui.range === v) + '">' + t + '</button>').join('') + '</div></div>' +
-    '<div class="kgrid">' +
-    tile('Patrimonio · ' + (w.sub.startsWith('reale') ? 'reale' : 'previsto'), eur(w.v), (delta >= 0 ? '▲ ' : '▼ ') + eur(Math.abs(delta)) + ' nel periodo', delta >= 0 ? pos : neg, 'Patrimonio ' + w.sub + (db.funds.length ? ', di cui ' + eur(fundsTotal(w.key)) + ' negli accantonamenti' : '')) +
-    tile('Risparmio medio', eur(avgSave, true), 'al mese', avgSave >= 0 ? pos : neg, 'Entrate meno spese e accantonamenti, in media al mese') +
-    tile('Tasso di risparmio', totInc ? pct(totSave / totInc) : '—', 'delle entrate', null, 'Risparmio diviso entrate nel periodo') +
-    tile('Uscite medie', eur(avgOut), 'spese + accantonamenti', null, 'Media mensile di spese e accantonamenti') +
-    tile('Autonomia', avgOut ? (Math.round(w.v / avgOut * 10) / 10).toString().replace('.', ',') + ' mesi' : '—', 'senza entrate', null, 'Quanti mesi copri con il patrimonio alla spesa media') +
-    '</div></div></section>';
+  let h = '<div class="ph"><div><h1>Panoramica</h1><div class="small" style="margin-top:3px">' + label(ks[0]) + ' – ' + label(ks[ks.length - 1]) + '</div></div>' +
+    '<div class="seg" role="group" aria-label="Periodo">' + [[6, '6 mesi'], [12, '12 mesi'], [0, 'Tutto']].map(([v, t]) => '<button data-act="range" data-v="' + v + '" class="' + (ui.range === v ? 'on' : '') + '" aria-pressed="' + (ui.range === v) + '">' + t + '</button>').join('') + '</div></div>';
+  h += alerts();
+  h += '<section class="kpis k4">' +
+    kpiI('Patrimonio', eur(w.v), chip(balState(w.key)) + colr(delta, (delta >= 0 ? '▲ ' : '▼ ') + eur(Math.abs(delta))) + '<span>nel periodo</span>', 'Saldo del conto a fine ' + mname(w.key) + ', l\'ultimo mese con dati reali.' + (db.funds.length ? ' Di cui ' + eur(fundsTotal(w.key)) + ' negli accantonamenti.' : '')) +
+    kpiI('Risparmio medio', colr(avgSave, eur(avgSave, true)), 'al mese' + (totInc ? ' · ' + pct(totSave / totInc) + ' delle entrate' : ''), 'Entrate meno spese e accantonamenti, in media al mese. Dati reali dove ci sono, budget per gli altri mesi.') +
+    kpiI('Rispetto al budget', R.length ? colr(dev, eur(dev, true)) : '—', R.length ? 'su ' + R.length + (R.length === 1 ? ' mese reale' : ' mesi reali') : 'nessun mese reale', 'Quanto hai risparmiato in più (o in meno) del budget, sommando i mesi con dati reali.') +
+    kpiI('Autonomia', avgOut ? fmt1(w.v / avgOut) + ' mesi' : '—', 'uscite medie ' + eur(avgOut) + '/mese', 'Per quanti mesi il patrimonio coprirebbe spese e accantonamenti medi, senza entrate.') + '</section>';
   h += '<div class="dash">';
-  h += '<section class="card s8" style="display:flex;flex-direction:column"><div class="top"><h2>Patrimonio</h2><div class="legend"><span><span style="width:16px;height:3px;background:var(--blue);border-radius:2px"></span>Reale</span><span><span style="width:16px;border-top:3px dashed var(--blue-soft)"></span>Previsto · proiezione 6 mesi</span><span><span style="width:10px;height:10px;border:2px solid var(--green);border-radius:50%"></span>certificato</span></div></div>' + certLine() + '<div data-chart="wealth" style="flex:1;min-height:160px;margin-top:8px"></div></section>';
+  h += '<section class="card s8" style="display:flex;flex-direction:column"><div class="sh"><h2>Patrimonio</h2>' + info('Saldo del conto a fine di ogni mese. Linea piena: dati reali. Tratteggio: previsto, più una proiezione di 6 mesi col budget ricorrente. Cerchio verde: saldo verificato con la banca.') + '<span class="sp"></span><div class="legend"><span><span style="width:14px;height:2px;background:var(--blue);border-radius:2px"></span>Reale</span><span><span style="width:14px;border-top:2px dashed var(--blue-soft)"></span>Previsto</span><span><span style="width:9px;height:9px;border:2px solid var(--green);border-radius:50%"></span>Verificato</span></div></div><div data-chart="wealth" style="flex:1;min-height:190px;margin-top:8px"></div></section>';
   h += '<section class="card s4 tm">' + thisMonth() + '</section>';
-  h += '<section class="card s4"><div class="top"><h2 title="Entrate, spese e accantonamenti per mese">Bilancio mensile</h2></div><div class="legend" style="margin-top:4px"><span><span class="sw" style="background:var(--green)"></span>Entrate</span><span><span class="sw" style="background:var(--red)"></span>Spese</span><span><span class="sw" style="background:var(--blue)"></span>Accant.</span><span><span style="width:12px;border-top:2px solid var(--ink)"></span>budget</span><span>chiaro = solo previsto</span></div><div data-chart="flow" style="height:150px;margin-top:6px"></div></section>';
+  h += '<section class="card s4"><div class="sh"><h2>Bilancio mensile</h2>' + info('Entrate e uscite di ogni mese. Barre piene: dati reali, con la tacca scura del budget. Barre chiare: solo previsto. Il numero è il risparmio del mese.') + '<span class="sp"></span><div class="legend"><span><span class="sw" style="background:var(--green)"></span>Entrate</span><span><span class="sw" style="background:var(--red)"></span>Spese</span><span><span class="sw" style="background:var(--blue)"></span>Fondi</span></div></div><div data-chart="flow" style="height:170px;margin-top:10px"></div></section>';
   h += '<section class="card s4">' + realOverview(ks) + '</section>';
   const tabs = [['out', 'Uscite'], ['in', 'Entrate'], ['fondi', 'Fondi']], tab = ui.whereTab || 'out';
-  h += '<section class="card s4"><div class="seg" role="tablist" style="margin-bottom:10px;align-self:flex-start;display:inline-flex">' + tabs.map(([v, t]) => '<button role="tab" aria-selected="' + (tab === v) + '" data-act="wtab" data-v="' + v + '" class="' + (tab === v ? 'on' : '') + '" style="padding:6px 11px">' + t + '</button>').join('') + '</div>' +
-    (tab === 'in' ? incomeSources(ks) : tab === 'fondi' ? '<div class="top"><h2>Accantonamenti</h2><a href="#fondi" style="font-size:13px">Gestisci</a></div>' + fundsMini() : whereMoney(ks)) + '</section>';
+  h += '<section class="card s4"><div class="seg" role="tablist" style="margin-bottom:10px">' + tabs.map(([v, t]) => '<button role="tab" aria-selected="' + (tab === v) + '" data-act="wtab" data-v="' + v + '" class="' + (tab === v ? 'on' : '') + '">' + t + '</button>').join('') + '</div>' +
+    (tab === 'in' ? incomeSources(ks) : tab === 'fondi' ? '<div class="sh"><h2>Accantonamenti</h2><span class="sp"></span><a href="#fondi" style="font-size:12.5px">Gestisci</a></div>' + fundsMini() : whereMoney(ks)) + '</section>';
   return h + '</div>';
 }
-const stat = (l, v, s, sc, tipTxt) => '<div class="st" title="' + esc(tipTxt || '') + '"><div class="l">' + l + '</div><div class="v num">' + v + '</div><div class="s"' + (sc ? ' style="color:' + sc + ';font-weight:600"' : '') + '>' + s + '</div></div>';
-const kpi = (l, v, s, bg, fg) => '<div class="kpi" style="' + (bg ? 'background:' + bg + ';color:' + fg : '') + '"><div class="l">' + l + '</div><div class="v">' + v + '</div><div class="s">' + s + '</div></div>';
 function thisMonth() {
-  const ks = keys(), n = nowKey(), last = ks[ks.length - 1];
-  let s = '';
-  if (!ks.includes(n) && n > last) {
-    s = '<h2>' + label(n) + '</h2><p class="sub">Questo mese non è ancora pianificato.</p>' +
-      (n === addM(last, 1) ? '<button class="btn" style="width:100%;margin-top:14px" data-act="newmonth" data-k="' + n + '">Crea ' + mname(n) + ' da ' + mname(last) + '</button>' : '<a class="btn" style="display:flex;align-items:center;justify-content:center;margin-top:14px" href="#mese-' + addM(last, 1) + '">Pianifica ' + mname(addM(last, 1)) + '</a>');
-  } else {
-    const k = ks.includes(n) ? n : curKey(), m = M(k), a = inc(m), o = spend(m), c = contrib(m), cl = isClosed(k);
-    const mx = Math.max(a, o + c, 1), sv = saveOf(k);
-    const brow = (l, v, col, ink) => '<div style="display:flex;align-items:center;gap:10px"><span style="width:100px">' + l + '</span><div class="bar" style="flex:1"><div style="width:' + (v / mx * 100) + '%;background:' + col + '"></div></div><span style="width:70px;text-align:right;font-weight:600;color:' + ink + '">' + eur(v) + '</span></div>';
-    s = '<div class="top"><h2>' + label(k) + '</h2><span class="pill" style="background:' + (cl ? 'var(--blue-bg);color:var(--blue-ink)' : 'var(--amber-bg);color:var(--amber-ink)') + '">' + (cl ? 'Chiuso' : 'Aperto') + '</span></div>' +
-      '<div class="small" style="margin-top:4px">' + (cl ? 'Risparmio reale' : 'Risparmio previsto') + '</div><div class="num" style="font-size:24px;font-weight:600;color:' + (sv >= 0 ? 'var(--green-ink)' : 'var(--red-ink)') + '">' + eur(sv, true) + '</div>' +
-      '<div class="col" style="gap:6px;margin-top:8px;font-size:13px">' + brow('Entrate', a, 'var(--green)', 'var(--green-ink)') + brow('Spese', o, 'var(--red)', 'var(--red-ink)') + (c || db.funds.length ? brow('Accantonamenti', c, 'var(--blue)', 'var(--blue-ink)') : '') + '</div>' +
-      '<div style="display:flex;justify-content:space-between;font-size:13px;margin-top:12px;gap:8px"><span class="small">Saldo ' + (cl ? 'reale' : 'previsto') + ' a fine mese</span><b>' + eur(endOf(k)) + '</b></div>' +
-      (db.funds.length ? '<div style="display:flex;justify-content:space-between;font-size:13px;margin-top:4px;gap:8px"><span class="small">di cui negli accantonamenti</span><span>' + eur(fundsTotal(k)) + '</span></div>' : '') +
-      '<a class="btn ghost sm" style="display:flex;align-items:center;justify-content:center;margin-top:10px;height:38px" href="#mese-' + k + '">' + (cl ? 'Vedi il mese' : 'Apri il budget del mese') + '</a>';
+  const ks = keys(), n = nowKey(), last = ks[ks.length - 1], se = SEASON[Number(n.split('-')[1])];
+  const hero = (title, right) => '<div class="tm-hero" style="background:' + se.bg + ';color:' + se.ink + '"><canvas class="fx" data-fx="' + se.fx + '" aria-hidden="true"></canvas><div class="hero-tag" style="margin:0">' + se.tag + '</div><div class="top" style="margin-top:2px"><h2 style="font-size:19px;font-weight:650">' + title + '</h2>' + (right || '') + '</div></div>';
+  if (!ks.includes(n) && n > last) return hero(label(n)) + '<div class="empty" style="padding:14px 0">Mese non ancora pianificato</div>' +
+    (n === addM(last, 1) ? '<button class="btn" style="width:100%" data-act="newmonth" data-k="' + n + '">Crea da ' + mname(last) + '</button>' : '<a class="btn" style="width:100%" href="#mese-' + addM(last, 1) + '">Pianifica ' + mname(addM(last, 1)) + '</a>');
+  const k = ks.includes(n) ? n : curKey(), x = monthNums(k), st = balState(k), live = x.hasTx;
+  const mx = Math.max(x.pa, x.psp + x.c, x.a, x.sp + x.c, 1);
+  const row = (l, real, bud, col, isIn) => {
+    const over = live && (isIn ? real < bud - 1 : real > bud + 1);
+    const w = live ? Math.min(100, bud ? real / bud * 100 : 100) : bud / mx * 100;
+    return '<div><div style="display:flex;justify-content:space-between;font-size:12.5px;gap:8px"><span style="color:var(--ink2)">' + l + '</span><span class="num"><b style="color:' + (over ? 'var(--red-ink)' : 'var(--ink)') + '">' + eur(live ? real : bud) + '</b>' + (live ? '<span class="small"> / ' + eur(bud) + '</span>' : '') + '</span></div><div class="bar" style="margin-top:4px;height:6px"><div style="width:' + Math.max(1, w) + '%;background:' + (over ? 'var(--red-ink)' : col) + '"></div></div></div>';
+  };
+  return hero(label(k), chip(st)) +
+    '<div class="small">Risparmio ' + (x.real ? 'reale' : 'previsto') + (live ? info('Barre: speso finora rispetto al budget del mese.') : '') + '</div><div class="big" style="margin-top:2px">' + colr(x.save, eur(x.save, true)) + '</div>' +
+    (x.real && Math.abs(x.save - x.psave) >= 1 ? '<div class="small">' + colr(x.save - x.psave, eur(x.save - x.psave, true)) + ' sul budget</div>' : '') +
+    '<div class="col" style="gap:9px;margin-top:12px">' + row('Entrate', x.a, x.pa, 'var(--green)', true) + row('Spese', x.sp, x.psp, 'var(--red)') + (x.c ? row('Accantonamenti', x.c, x.c, 'var(--blue)') : '') + '</div>' +
+    '<div class="kv" style="margin-top:12px;border-top:1px solid var(--line2);padding-top:10px"><span>Saldo a fine mese</span><b>' + eur(endOf(k)) + '</b></div>' +
+    '<a class="btn ghost sm" style="width:100%;margin-top:10px" href="#mese-' + k + '">Apri ' + mname(k) + '</a>';
+}
+function realOverview(ks) {
+  const R = ks.map(monthNums).filter((x) => x.real);
+  let s = '<div class="sh"><h2>Previsto vs reale</h2>' + info('Risparmio di ogni mese: barra grigia tratteggiata il budget, barra piena il reale. Il numero è la differenza. Sotto, le spese che sforano più spesso.') + '</div>';
+  if (!R.length) return s + '<div class="empty">Nessun mese con dati reali<br><a href="#mese-' + curKey() + '" style="display:inline-block;margin-top:8px;font-weight:600">Importa i movimenti →</a></div>';
+  charts.push(['pvr', (W, H) => pvrChart(R, W, H)]);
+  s += '<div data-chart="pvr" style="height:120px;margin-top:12px"></div>';
+  const T = ks.filter((k) => hasTx(M(k))), stat = {};
+  T.forEach((k) => { const m = M(k); m.groups.forEach((g) => { if (g.type !== 'out') return; g.rows.forEach((r) => { const real = rowReal(m, g, r) || 0, bud = num(r.amount), key = r.name.trim(); const o = stat[key] || (stat[key] = { n: key, over: 0, sum: 0, unp: !!r.unplanned }); const d = real - bud; o.sum += d; if (d >= 1) o.over++; }); }); });
+  const watch = Object.values(stat).filter((x) => x.over > 0).sort((a, b) => b.sum - a.sum).slice(0, 3);
+  if (T.length) {
+    s += '<div class="small" style="font-weight:600;margin-top:10px;text-transform:uppercase;letter-spacing:.05em;font-size:10.5px">Da tenere d\'occhio</div>';
+    s += watch.length ? watch.map((x) => '<div class="kv" style="padding:5px 0;border-top:1px solid var(--line2)" data-tip="' + esc(x.n + ': sopra il budget in ' + x.over + ' mesi su ' + T.length + (x.unp ? '\nNon è a budget' : '')) + '"><span>' + esc(x.n) + ' <span class="small">' + x.over + '/' + T.length + '</span></span><b style="color:var(--red-ink)">' + eur(x.sum / T.length, true) + '/mese</b></div>').join('') : '<div class="small" style="margin-top:4px">Nessuna voce sopra il budget</div>';
   }
   return s;
 }
+const stat = (l, v, s, sc, tipTxt) => '<div class="st" title="' + esc(tipTxt || '') + '"><div class="l">' + l + '</div><div class="v num">' + v + '</div><div class="s"' + (sc ? ' style="color:' + sc + ';font-weight:600"' : '') + '>' + s + '</div></div>';
+const kpi = (l, v, s, bg, fg) => '<div class="kpi" style="' + (bg ? 'background:' + bg + ';color:' + fg : '') + '"><div class="l">' + l + '</div><div class="v">' + v + '</div><div class="s">' + s + '</div></div>';
 function wealthChart(ks, W, H) {
   const pts = ks.map((k) => ({ k, v: endOf(k), real: isReal(k), proj: false }));
   const last = ks[ks.length - 1], lm = M(last);
@@ -440,7 +469,7 @@ function wealthChart(ks, W, H) {
     if (cert) s += '<circle cx="' + x(i) + '" cy="' + y(p.v) + '" r="8" fill="none" stroke="#0F7A48" stroke-width="2"/>';
     if (i > 0 && !p.proj) s += '<circle cx="' + x(i) + '" cy="' + y(p.v) + '" r="4" fill="' + (p.real ? '#2448C9' : '#fff') + '" stroke="' + (p.real ? '#fff' : '#8FA3E8') + '" stroke-width="2"/>';
     if (i > 0 && (i % step === 0)) s += '<text x="' + x(i) + '" y="' + (H - 5) + '" text-anchor="middle">' + short(p.k) + '</text>';
-    const tip = (i === 0 ? 'Inizio ' + label(addM(p.k, 1)) : 'Fine ' + label(p.k)) + '\n' + eur(p.v) + (i === 0 ? '' : p.proj ? ' · proiezione\n(accantonamenti considerati spesi)' : cert ? ' · certificato dalla banca ✓' : p.real ? ' · reale' : ' · previsto');
+    const tip = (i === 0 ? 'Inizio ' + label(addM(p.k, 1)) : 'Fine ' + label(p.k)) + '\n' + eur(p.v) + (i === 0 ? '' : p.proj ? ' · proiezione\n(accantonamenti considerati spesi)' : cert ? ' · verificato con la banca ✓' : p.real ? ' · reale' : ' · previsto');
     s += '<rect class="hit" x="' + (x(i) - half) + '" y="' + T + '" width="' + half * 2 + '" height="' + (H - T - B) + '" data-tip="' + esc(tip) + '"/>';
   });
   const e = all[all.length - 1];
@@ -462,7 +491,7 @@ function whereMoney(ks) {
   const gcol = (g) => g === 'Accantonamenti' ? '#2448C9' : RED_RAMP[Math.min(gorder.indexOf(g), RED_RAMP.length - 1)];
   const gt = gorder.map((g) => ({ g, v: items.filter((x) => x.g === g).reduce((a, x) => a + x.v, 0) })).filter((x) => x.v > 0);
   const nReal = ks.filter((k) => hasTx(M(k))).length;
-  let s = '<div class="top"><h2>Dove vanno i soldi</h2><span class="small">media ' + eur(tot) + '/mese</span></div><div class="small" style="margin-top:2px">' + (nReal ? 'Spese reali per ' + nReal + (nReal === 1 ? ' mese' : ' mesi') + ', budget per gli altri' : 'In base al budget: importa i movimenti per i dati reali') + '</div><div style="display:flex;gap:2px;height:12px;margin-top:12px">' +
+  let s = '<div class="sh"><h2>Dove vanno i soldi</h2>' + info('Media mensile delle uscite per gruppo e per voce. ' + (nReal ? 'Spese reali per ' + nReal + (nReal === 1 ? ' mese' : ' mesi') + ', budget per gli altri.' : 'In base al budget: importa i movimenti per i dati reali.')) + '<span class="sp"></span><span class="small">' + eur(tot) + '/mese</span></div><div style="display:flex;gap:2px;height:12px;margin-top:12px">' +
     gt.map((x) => '<div style="flex:' + x.v + ';background:' + gcol(x.g) + ';border-radius:3px" data-tip="' + esc(x.g + '\n' + eur(x.v) + ' · ' + pct(x.v / tot)) + '"></div>').join('') + '</div>' +
     '<div class="legend" style="margin-top:6px">' + gt.map((x) => '<span><span class="sw" style="background:' + gcol(x.g) + '"></span>' + esc(x.g) + ' ' + pct(x.v / tot) + '</span>').join('') + '</div><div class="col" style="gap:7px;margin-top:12px">';
   const top = items.slice(0, 5), rest = items.slice(5).reduce((a, x) => a + x.v, 0), max = items[0].v;
@@ -473,7 +502,7 @@ function whereMoney(ks) {
 const barLine = (n, v, max, col, sub) => '<div style="display:flex;align-items:center;gap:10px;font-size:13px" data-tip="' + esc(n + (sub ? ' · ' + sub : '') + '\n' + eur(v) + ' al mese') + '"><span style="width:112px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(n) + '</span><div class="bar" style="flex:1;height:8px"><div style="width:' + Math.max(2, v / max * 100) + '%;background:' + col + '"></div></div><span style="width:58px;text-align:right;font-variant-numeric:tabular-nums">' + eur(v) + '</span></div>';
 function incomeSources(ks) {
   const { items } = aggregate(ks, 'in'); const tot = items.reduce((a, x) => a + x.v, 0);
-  let s = '<div class="top"><h2>Da dove arrivano</h2><span class="small">media ' + eur(tot) + '/mese</span></div>';
+  let s = '<div class="sh"><h2>Da dove arrivano</h2><span class="sp"></span><span class="small">' + eur(tot) + '/mese</span></div>';
   if (!tot) return s + '<div class="small" style="padding:10px 0">Nessuna entrata nel periodo</div>';
   const shades = ['#0F7A48', '#3FA374', '#7CC4A0', '#0A5532'];
   s += '<div class="col" style="gap:7px;margin-top:12px">';
@@ -579,27 +608,27 @@ function monthPage(k) {
   if (!k || !/^\d{4}-\d{2}$/.test(k)) k = ks.includes(nowKey()) ? nowKey() : ks[ks.length - 1];
   const prevK = addM(k, -1), nextK = addM(k, 1);
   const se = SEASON[Number(k.split('-')[1])];
-  const head = '<div class="hero" style="background:' + se.bg + ';color:' + se.ink + '"><canvas class="fx" data-fx="' + se.fx + '" aria-hidden="true"></canvas><div class="hero-in"><div class="hero-tag">' + se.tag + '</div><div class="top"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><a class="arrow" href="#mese-' + prevK + '" aria-label="Mese precedente">' + I.left + '</a><h1 style="margin:0 4px">' + label(k) + '</h1><a class="arrow" href="#mese-' + nextK + '" aria-label="Mese successivo">' + I.right + '</a>';
+  const head = '<div class="hero" style="background:' + se.bg + ';color:' + se.ink + '"><canvas class="fx" data-fx="' + se.fx + '" aria-hidden="true"></canvas><div class="hero-in"><div class="hero-tag">' + se.tag + '</div><div class="top"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><a class="arrow" href="#mese-' + prevK + '" aria-label="Mese precedente">' + I.left + '</a><h1 style="margin:0 4px">' + label(k) + '</h1><a class="arrow" href="#mese-' + nextK + '" aria-label="Mese successivo">' + I.right + '</a>';
   if (!M(k)) {
     const last = ks[ks.length - 1], firstK = ks[0];
     let body;
-    if (k === addM(last, 1)) body = '<p>Questo mese non è ancora pianificato.</p><button class="btn" data-act="newmonth" data-k="' + k + '">Crea ' + label(k).toLowerCase() + ' ripartendo da ' + mname(last) + '</button><p class="small" style="margin-top:12px">Le voci ricorrenti vengono copiate con i loro importi. Quelle "solo questo mese" no.</p>';
-    else if (k > last) body = '<p>Puoi pianificare solo il mese dopo l\'ultimo esistente.</p><a class="btn" style="display:inline-flex;align-items:center" href="#mese-' + addM(last, 1) + '">Vai a ' + label(addM(last, 1)).toLowerCase() + '</a>';
-    else body = '<p>Il budget parte da ' + label(firstK).toLowerCase() + '.</p><a class="btn" style="display:inline-flex;align-items:center" href="#mese-' + firstK + '">Vai al primo mese</a>';
-    return head + '</div></div></div></div><div class="card" style="text-align:center;padding:40px 18px">' + body + '</div>';
+    if (k === addM(last, 1)) body = '<div style="font-weight:600">Mese non ancora pianificato</div><button class="btn" style="margin-top:12px" data-act="newmonth" data-k="' + k + '">Crea da ' + mname(last) + '</button>' + '<div style="margin-top:8px">' + info('Le voci ricorrenti vengono copiate con i loro importi. Quelle "solo questo mese" no.') + '</div>';
+    else if (k > last) body = '<div>Puoi pianificare solo il mese dopo l\'ultimo esistente.</div><a class="btn" style="margin-top:12px" href="#mese-' + addM(last, 1) + '">Vai a ' + mname(addM(last, 1)) + '</a>';
+    else body = '<div>Il budget parte da ' + label(firstK).toLowerCase() + '.</div><a class="btn" style="margin-top:12px" href="#mese-' + firstK + '">Vai al primo mese</a>';
+    return head + '</div></div></div></div><div class="card" style="text-align:center;padding:36px 18px">' + body + '</div>';
   }
-  const m = M(k), closed = isClosed(k);
-  let h = head + '<span class="pill" style="font-size:12px;padding:5px 10px;margin-left:4px;background:' + (m.bank != null ? 'var(--green-bg);color:var(--green-ink)' : closed ? 'var(--blue-bg);color:var(--blue-ink)' : 'var(--amber-bg);color:var(--amber-ink)') + '">' + (m.bank != null ? '✓ Certificato dalla banca' : closed ? 'Chiuso' : 'Aperto') + '</span></div>' +
-    '<select class="field" aria-label="Vai al mese" data-act="gomonth">' + ks.slice().reverse().map((x) => '<option value="' + x + '"' + (x === k ? ' selected' : '') + '>' + label(x) + (isClosed(x) ? ' · chiuso' : '') + '</option>').join('') + '</select></div></div></div>';
+  const m = M(k);
+  let h = head + '<span style="margin-left:4px">' + chip(balState(k)) + '</span></div>' +
+    '<select class="field" aria-label="Vai al mese" data-act="gomonth">' + ks.slice().reverse().map((x) => '<option value="' + x + '"' + (x === k ? ' selected' : '') + '>' + label(x) + '</option>').join('') + '</select></div></div></div>';
   h += diffBanner(k);
-  h += '<section class="kpis" id="sum">' + monthSummary(k) + '</section>';
+  h += '<section class="kpis k5" id="sum">' + monthSummary(k) + '</section>';
   h += reportCard(k);
-  h += '<section class="row" style="align-items:flex-start"><div class="grow col">';
+  h += '<div class="mgrid"><div class="col">';
   m.groups.forEach((g) => { h += groupCard(k, g); });
   h += ui.addingGroup
-    ? '<div class="card addbox" style="margin:0"><input class="field" style="flex:1 1 180px" id="ng-name" placeholder="Nome gruppo, es. Casa" aria-label="Nome nuovo gruppo"><select class="field" id="ng-type" aria-label="Tipo"><option value="out">Uscite</option><option value="in">Entrate</option></select><button class="btn sm" data-act="addgroup">Crea gruppo</button><button class="link" style="padding:10px" data-act="canceladdgroup">Annulla</button></div>'
+    ? '<div class="card addbox" style="margin:0"><input class="field" style="flex:1 1 180px" id="ng-name" placeholder="Nome gruppo, es. Casa" aria-label="Nome nuovo gruppo"><select class="field" id="ng-type" aria-label="Tipo"><option value="out">Uscite</option><option value="in">Entrate</option></select><button class="btn sm" data-act="addgroup">Crea gruppo</button><button class="link" style="padding:8px" data-act="canceladdgroup">Annulla</button></div>'
     : '<button class="link" style="align-self:flex-start" data-act="startaddgroup">+ Nuovo gruppo</button>';
-  h += '</div><aside class="side">' + realCard(k) + monthFunds(k) + closeBox(k) + (k === ks[ks.length - 1] && ks.length > 1 ? '<button class="link" style="color:var(--red-ink);align-self:flex-start" data-act="delmonth" data-k="' + k + '">Elimina questo mese</button>' : '') + '</aside></section>';
+  h += '</div><aside class="col">' + closeBox(k) + realCard(k) + monthFunds(k) + (k === ks[ks.length - 1] && ks.length > 1 ? '<button class="link" style="color:var(--red-ink);align-self:flex-start" data-act="delmonth" data-k="' + k + '">Elimina questo mese</button>' : '') + '</aside></div>';
   return h;
 }
 function diffBanner(k) {
@@ -610,61 +639,59 @@ function diffBanner(k) {
   const low = (a) => a.map((x) => x.toLowerCase());
   const removed = prevRec.filter((n) => !low(cur).includes(n.toLowerCase()));
   const added = cur.filter((n) => !low(names(p, () => true)).includes(n.toLowerCase()));
-  let t = '<b>Ripartito da ' + mname(m.from) + '.</b> Le voci ricorrenti sono state copiate con i loro importi; quelle "solo questo mese" non passano al mese dopo.';
-  if (removed.length) t += ' Tolte: ' + removed.map(esc).join(', ') + '.';
-  if (added.length) t += ' Aggiunte: ' + added.map(esc).join(', ') + '.';
-  return '<div class="banner">' + I.loop + '<span>' + t + '</span></div>';
+  const t = 'Le voci ricorrenti sono state copiate da ' + mname(m.from) + ' con i loro importi; quelle "solo questo mese" non passano al mese dopo.' + (removed.length ? '\nTolte: ' + removed.join(', ') + '.' : '') + (added.length ? '\nAggiunte: ' + added.join(', ') + '.' : '');
+  return '<div class="note">' + I.loop + '<span>Ripartito da <b>' + mname(m.from) + '</b>' + (added.length ? ' · <span style="color:var(--green-ink)">+' + added.length + '</span>' : '') + (removed.length ? ' · <span style="color:var(--red-ink)">−' + removed.length + '</span>' : '') + '</span>' + info(t) + '</div>';
 }
 function monthSummary(k) {
-  const m = M(k), a = inc(m), o = out(m), c = contrib(m), sp = fundSpend(m), st = startOf(k), pe = st + a - o, sv = planSave(m);
-  return kpi('Saldo a inizio mese', eur(st), k === keys()[0] ? 'saldo iniziale' : (isClosed(addM(k, -1)) ? 'reale, da ' + mname(addM(k, -1)) : 'previsto, da ' + mname(addM(k, -1)))) +
-    kpi('Entrate', eur(a), m.groups.filter((g) => g.type === 'in').reduce((x, g) => x + g.rows.length, 0) + ' voc' + (m.groups.filter((g) => g.type === 'in').reduce((x, g) => x + g.rows.length, 0) === 1 ? 'e' : 'i'), 'var(--green-bg)', 'var(--green-ink)') +
-    kpi('Spese', eur(o - sp), sp ? 'più ' + eur(sp) + ' pagati dai fondi' : 'escluse quelle pagate dai fondi', 'var(--red-bg)', 'var(--red-ink)') +
-    kpi('Accantonamenti', eur(c), 'contano come uscita del mese', 'var(--blue-bg)', 'var(--blue-ink)') +
-    kpi('Risparmio previsto', eur(sv, true), 'entrate − spese − accantonamenti', sv >= 0 ? 'var(--green-ink)' : 'var(--red-ink)', '#fff') +
-    kpi('Saldo previsto fine mese', eur(pe), db.funds.length ? 'sul conto, di cui ' + eur(fundsTotal(k)) + ' accantonati' : 'sul conto', '#fff', 'var(--ink)');
+  const m = M(k), x = monthNums(k), fs = fundSpend(m), st = balState(k), live = x.hasTx;
+  const vs = (r, b, isIn) => { const d = r - b; return Math.abs(d) < 1 ? 'in linea col budget' : colr(isIn ? d : -d, eur(d, true)) + ' sul budget'; };
+  return kpiI('Entrate', eur(x.a), live ? vs(x.a, x.pa, true) : 'previste', '', 'var(--green)') +
+    kpiI('Spese', eur(x.sp), live ? vs(x.sp, x.psp) : 'previste' + (fs ? ' · +' + eur(fs) + ' dai fondi' : ''), fs ? eur(fs) + ' di spese pagate con gli accantonamenti non pesano sul mese.' : '', 'var(--red)') +
+    kpiI('Accantonamenti', eur(x.c), db.funds.length ? eur(fundsTotal(k)) + ' accumulati' : 'nessun fondo', 'Soldi messi da parte per spese future: contano come uscita del mese ma restano sul conto.', 'var(--blue)') +
+    kpiI('Risparmio', colr(x.save, eur(x.save, true)), x.real ? vs(x.save, x.psave, true) : (x.a ? pct(x.save / x.a) + ' delle entrate' : 'previsto'), 'Entrate − spese − accantonamenti.') +
+    kpiI('Saldo fine mese', eur(endOf(k)), chip(st) + '<span>da ' + eur(startOf(k)) + '</span>', 'Saldo del conto a fine mese, partendo dal saldo di fine mese precedente. Previsto → Reale (dai movimenti) → Verificato (confermato con la banca).');
 }
 function groupCard(k, g) {
   const isIn = g.type === 'in'; const tot = g.rows.reduce((a, r) => a + num(r.amount), 0);
-  let s = '<div class="card"><div style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:' + (isIn ? 'var(--green)' : 'var(--red)') + '"></span>' +
+  let s = '<div class="card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span class="dot" style="background:' + (isIn ? 'var(--green)' : 'var(--red)') + '"></span>' +
     '<input class="bare gtitle" value="' + esc(g.name) + '" data-act="gname" data-g="' + g.id + '" aria-label="Nome gruppo" style="flex:1">' +
-    '<span class="num" id="gt-' + g.id + '" style="font-weight:600;color:' + (isIn ? 'var(--green-ink)' : 'var(--red-ink)') + '">' + eur(tot) + '</span>' +
+    '<span class="num" id="gt-' + g.id + '" style="font-weight:600">' + eur(tot) + '</span>' +
     (g.rows.length ? '' : '<button class="icon" data-act="delgroup" data-g="' + g.id + '" aria-label="Elimina gruppo">' + I.x + '</button>') + '</div>';
-  s += '<div style="display:flex;gap:8px;font-size:11px;color:var(--mute);padding:10px 0 2px;text-transform:uppercase;letter-spacing:.04em"><span style="flex:1">Voce</span><span class="amt" style="width:auto">Importo</span><span style="width:40px"></span></div>';
   if (!g.rows.length) s += '<div class="small" style="padding:8px 0">Nessuna voce.</div>';
   g.rows.forEach((r) => {
     const av = avg3(k, g.type, r.name); const d = av == null ? null : num(r.amount) - av; const good = isIn ? d > 0 : d < 0;
     const avTxt = av == null ? 'nuova' : 'media ' + eur(av) + (Math.abs(d) >= 1 ? ' · ' + eur(d, true) : '');
     const avCol = av == null || Math.abs(d) < 1 ? 'var(--mute)' : (good ? 'var(--green-ink)' : 'var(--red-ink)');
-    const rl = rowReal(M(k), g, r), over = rl != null && (isIn ? rl < num(r.amount) : rl > num(r.amount));
-    const realTxt = rl == null ? '' : '<span style="font-weight:600;color:' + (over ? 'var(--red-ink)' : 'var(--green-ink)') + '">reale ' + eur(rl) + '</span>';
+    const rl = rowReal(M(k), g, r), over = rl != null && (isIn ? rl < num(r.amount) - 0.5 : rl > num(r.amount) + 0.5);
+    const realTxt = rl == null ? '' : '<span style="font-weight:600;color:' + (over ? 'var(--red-ink)' : 'var(--green-ink)') + '" data-tip="Importo reale dai movimenti">reale ' + eur(rl) + '</span>';
     s += '<div class="vrow"><div class="vname"><input class="bare" value="' + esc(r.name) + '" data-act="rname" data-g="' + g.id + '" data-r="' + r.id + '" aria-label="Nome voce">' +
-      '<div class="vmeta"><button class="pill" data-act="once" data-g="' + g.id + '" data-r="' + r.id + '" title="Tocca per cambiare" style="background:' + (r.once ? 'var(--amber-bg);color:var(--amber-ink)' : 'var(--line2);color:var(--ink2)') + '">' + (r.once ? 'Solo ' + mname(k) : 'Ricorrente') + '</button>' +
-      realTxt + '<span style="color:' + avCol + '">' + avTxt + '</span>' +
+      '<div class="vmeta"><button class="pill" data-act="once" data-g="' + g.id + '" data-r="' + r.id + '" data-tip="Tocca per cambiare: le voci ricorrenti passano al mese dopo" style="background:' + (r.once ? 'var(--amber-bg);color:var(--amber-ink)' : 'var(--line2);color:var(--ink2)') + '">' + (r.once ? 'Solo ' + mname(k) : 'Ricorrente') + '</button>' +
+      realTxt + '<span style="color:' + avCol + '" data-tip="Media degli ultimi 3 mesi">' + avTxt + '</span>' +
       (!isIn && db.funds.length ? '<select class="mini" data-act="rfund" data-g="' + g.id + '" data-r="' + r.id + '" aria-label="Pagata da un accantonamento"><option value="">dal conto</option>' + db.funds.map((f) => '<option value="' + f.id + '"' + (r.fundId === f.id ? ' selected' : '') + '>da: ' + esc(f.name) + '</option>').join('') + '</select>' : '') + '</div></div>' +
       '<input class="field amt" inputmode="decimal" value="' + esc(r.amount) + '" data-act="ramt" data-g="' + g.id + '" data-r="' + r.id + '" aria-label="Importo ' + esc(r.name) + '">' +
       '<button class="icon" data-act="delrow" data-g="' + g.id + '" data-r="' + r.id + '" aria-label="Togli ' + esc(r.name) + '">' + I.x + '</button></div>';
   });
   if (ui.adding === g.id) {
     s += '<div class="addbox"><input class="field" style="flex:1 1 160px" id="nr-name" placeholder="Nome voce" aria-label="Nome nuova voce"><input class="field amt" id="nr-amt" inputmode="decimal" placeholder="€" aria-label="Importo nuova voce">' +
-      '<label style="display:flex;align-items:center;gap:6px;font-size:13px;min-height:40px"><input type="checkbox" id="nr-once"' + (ui.newOnce ? ' checked' : '') + '>Solo questo mese</label>' +
-      '<button class="btn sm" data-act="addrow" data-g="' + g.id + '">Aggiungi</button><button class="link" style="padding:10px" data-act="canceladd">Annulla</button></div>';
+      '<label style="display:flex;align-items:center;gap:6px;font-size:13px;min-height:36px"><input type="checkbox" id="nr-once"' + (ui.newOnce ? ' checked' : '') + '>Solo questo mese</label>' +
+      '<button class="btn sm" data-act="addrow" data-g="' + g.id + '">Aggiungi</button><button class="link" style="padding:8px" data-act="canceladd">Annulla</button></div>';
   } else s += '<button class="link" data-act="startadd" data-g="' + g.id + '">+ Aggiungi voce</button>';
   return s + '</div>';
 }
 function monthFunds(k) {
   const m = M(k); const active = db.funds.filter((f) => f.deadline >= k || (m.funds || {})[f.id] != null);
-  let s = '<div class="card"><div class="top"><h2>Accantonamenti</h2><a href="#fondi" style="font-size:13px">Gestisci</a></div><p class="sub">Contano come uscita del mese. Il denaro resta sul conto finché non paghi la spesa: in quella voce scegli "da: nome fondo".</p>';
-  if (!active.length) return s + '<div class="small" style="padding-top:12px">Nessun fondo attivo. Usali per preparare in anticipo le spese grosse.</div></div>';
+  let s = '<div class="card"><div class="sh"><h2>Accantonamenti</h2>' + info('La quota di ogni fondo conta come uscita del mese, ma il denaro resta sul conto. Quando paghi la spesa, nella sua voce scegli "da: nome fondo" così non pesa sul mese.') + '<span class="sp"></span><a href="#fondi" style="font-size:12.5px">Gestisci</a></div>';
+  if (!active.length) return s + '<div class="small" style="padding-top:8px">Nessun fondo attivo</div></div>';
   active.forEach((f) => {
     const sv = fundSaved(f, k), t = num(f.target);
-    s += '<div style="padding-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px"><span style="font-weight:500">' + esc(f.name) + '</span>' +
-      '<input class="field amt" style="width:84px;height:36px" inputmode="decimal" value="' + esc((m.funds || {})[f.id] != null ? m.funds[f.id] : 0) + '" data-act="fq" data-f="' + f.id + '" aria-label="Quota ' + esc(f.name) + '"></div>' +
-      '<div class="bar" style="margin-top:6px"><div style="width:' + Math.min(100, Math.max(0, t ? sv / t * 100 : 0)) + '%;background:var(--blue)"></div></div><div class="small" style="margin-top:4px">' + eur(sv) + ' / ' + eur(t) + ' dopo questo mese · suggerita ' + eur(suggestQuota(f, k)) + '</div></div>';
+    s += '<div style="padding-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px"><span style="font-weight:500">' + esc(f.name) + '</span>' +
+      '<input class="field amt" style="width:80px;height:32px" inputmode="decimal" value="' + esc((m.funds || {})[f.id] != null ? m.funds[f.id] : 0) + '" data-act="fq" data-f="' + f.id + '" aria-label="Quota ' + esc(f.name) + '" data-tip="Quota del mese · suggerita ' + eur(suggestQuota(f, k)) + '"></div>' +
+      '<div class="bar" style="margin-top:6px;height:6px"><div style="width:' + Math.min(100, Math.max(0, t ? sv / t * 100 : 0)) + '%;background:var(--blue)"></div></div><div class="small" style="margin-top:3px">' + eur(sv) + ' di ' + eur(t) + ' · ' + short(f.deadline) + '</div></div>';
   });
   return s + '</div>';
 }
 /* ---------- saldo da estratto conto (banca) e riconciliazione ---------- */
+const legacyBank = (k) => { const m = M(k); return m.bank != null && !m.bankBy && hasTx(m); };
 function certDue() { // promemoria: ogni quanti mesi controllare il saldo con la banca (impostazioni)
   const every = (db.settings && db.settings.certEvery != null) ? db.settings.certEvery : 3; if (!every) return null;
   const ks = keys(), ended = ks.filter(monthEnded); if (!ended.length) return null;
@@ -674,9 +701,10 @@ function certDue() { // promemoria: ogni quanti mesi controllare il saldo con la
   return since >= every ? { k: target, since, last } : null;
 }
 function certLine() {
-  const ks = keys(), cert = ks.filter((k) => M(k).bank != null), last = cert[cert.length - 1], due = certDue();
+  const ks = keys(), cert = ks.filter((k) => M(k).bank != null && !legacyBank(k)), last = cert[cert.length - 1], due = certDue();
   let s = '<div class="small" style="margin-top:4px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center">';
   s += last ? '<span style="color:var(--green-ink);font-weight:600">✓ Ultimo saldo certificato: ' + fmtDate(bankDateOf(last)) + ' · ' + eurC(M(last).bank) + '</span>' : '<span>Nessun saldo certificato con la banca</span>';
+  const leg = ks.filter(legacyBank); if (leg.length) s += '<a href="#mese-' + leg[0] + '" style="font-weight:600;color:var(--amber-ink)">Verifica i saldi di ' + leg.map(mname).join(', ') + ' →</a>';
   if (due) s += '<a href="#mese-' + due.k + '" style="font-weight:600">Controlla il saldo di ' + mname(due.k) + ' con la banca →</a>';
   return s + '</div>';
 }
@@ -705,45 +733,35 @@ function bankInfo(k) {
   return { cp, span, allTx, diff };
 }
 function closeBox(k) {
-  const m = M(k), ended = monthEnded(k), pk = addM(k, -1), dd = lastDay(k) + '/' + k.slice(5, 7) + '/' + k.slice(0, 4);
-  const box = 'margin-top:12px;padding:12px;border-radius:12px;background:rgba(255,255,255,.1)';
-  let head, note = '';
-  if (m.bank != null) { head = bankDateOf(k) === monthLast(k) ? 'Saldo certificato dalla banca' : 'Saldo di fine mese, dal saldo certificato del ' + fmtDate(bankDateOf(k)); note = 'Punto fermo: i mesi successivi ripartono da qui.'; }
-  else if (m.realAuto) { head = 'Saldo calcolato dai movimenti'; note = m.realAutoExact ? 'Parte dal saldo reale di fine ' + mname(pk) + '.' : 'È una stima: parte dal saldo previsto di fine ' + mname(pk) + '.'; }
-  else if (hasTx(m)) { head = ended ? 'Saldo dai movimenti' : 'Saldo provvisorio'; note = ended ? '' : 'Il mese è in corso: a fine mese importa i movimenti completi e il saldo si calcola da solo.'; }
-  else { head = 'Saldo previsto'; note = ended ? 'Importa i movimenti o scrivi il saldo della banca per avere quello reale.' : 'In base al budget del mese.'; }
-  const closed = isClosed(k);
-  let s = '<div class="dark"><div class="top"><h2>Saldo di fine ' + mname(k) + '</h2><span class="pill" style="background:' + (closed ? '#A5EBC6;color:#0A3B22' : 'rgba(255,255,255,.15);color:#fff') + '">' + (m.bank != null ? '✓ Certificato' : closed ? 'Mese chiuso' : 'Aperto') + '</span></div>' +
-    '<div style="font-size:12px;color:#C9CCD3;margin-top:10px">' + head + '</div><div class="num" style="font-size:30px;font-weight:600">' + (m.bank != null ? eurC(endOf(k)) : eur(endOf(k))) + '</div>' + (note ? '<div style="font-size:12px;color:#C9CCD3;margin-top:2px">' + note + '</div>' : '');
-  // ti basta il saldo del mese prima
+  const m = M(k), st = balState(k), ended = monthEnded(k), pk = addM(k, -1), G = 'var(--green-ink)';
+  let s = '<div class="card" id="saldo"><div class="sh"><h2>Saldo a fine mese</h2>' + info('Il saldo del conto a fine ' + mname(k) + '. È previsto dal budget, diventa reale quando importi i movimenti e verificato quando lo confermi con la banca. Un saldo verificato è un punto fermo: i mesi dopo ripartono da lì.') + '<span class="sp"></span>' + chip(st) + '</div>' +
+    '<div class="big" style="margin-top:6px">' + eurC(endOf(k)) + '</div><div id="close-res">' + closeRes(k) + '</div>';
+  if (legacyBank(k)) s += '<div class="box warn"><div class="sh"><b style="font-size:13px">È il saldo della banca?</b>' + info(eurC(m.bank) + ' era stato salvato da una versione precedente dell\'app. Se non l\'hai preso dalla banca, ricalcolalo dai movimenti così segue i mesi precedenti.') + '</div><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn sm" data-act="bankyes" data-k="' + k + '">Sì, tienilo</button><button class="btn ghost sm" data-act="bankno" data-k="' + k + '">No, ricalcola</button></div></div>';
   const needPrev = hasTx(m) && m.bank == null && !(k === keys()[0] || (M(pk) && isReal(pk)) || m.realAutoExact);
-  if (needPrev) s += '<div style="' + box + '"><div style="font-size:13px;font-weight:600">Ti basta il saldo di fine ' + mname(pk) + '</div><div style="font-size:12px;color:#C9CCD3;margin-top:2px">Scrivilo come lo vedi in banca: il saldo di fine ' + mname(k) + ' diventa esatto.</div><div style="display:flex;gap:8px;margin-top:8px"><input id="prevbal" class="field" style="flex:1;height:40px;border:0;color:var(--ink)" inputmode="decimal" placeholder="Saldo al ' + lastDay(pk) + '/' + pk.slice(5, 7) + '/' + pk.slice(0, 4) + '" aria-label="Saldo di fine ' + mname(pk) + '"><button class="btn sm" style="background:#fff;color:var(--ink)" data-act="setprev" data-k="' + k + '">Usa</button></div></div>';
-  // saldo della banca
-  s += '<div style="' + box + '"><label for="bankbal" style="font-size:13px;font-weight:600;display:block">' + (m.bank != null ? '✓ Certificato con il saldo della banca del ' + fmtDate(bankDateOf(k)) : 'Certifica con il saldo della banca') + '</label><div style="font-size:12px;color:#C9CCD3;margin-top:2px">Va bene il saldo di qualsiasi giorno del mese: da un estratto conto, oppure quello che vedi nell\'app della banca. Scegli il giorno e scrivi il saldo; puoi farlo o correggerlo quando vuoi, anche a mese chiuso.' + (certDue() && certDue().k === k ? ' <b style="color:#fff">È il momento del controllo periodico.</b>' : '') + '</div>' +
-    '<div style="display:flex;gap:8px;margin-top:8px;align-items:center"><span style="font-size:12px;color:#C9CCD3">Giorno</span><input id="bankdate" type="date" class="field" style="height:36px;border:0;color:var(--ink)" min="' + k + '-01" max="' + monthLast(k) + '" value="' + (m.bankDate || (ended ? monthLast(k) : new Date().toISOString().slice(0, 10))) + '" aria-label="Giorno del saldo"></div>' +
-    '<div style="display:flex;gap:8px;margin-top:8px"><input id="bankbal" class="field" style="flex:1;height:40px;border:0;color:var(--ink)" inputmode="decimal" placeholder="Saldo di quel giorno" value="' + (m.bank != null ? m.bank.toFixed(2).replace('.', ',') : '') + '" aria-label="Saldo della banca"><button class="btn sm" style="background:#fff;color:var(--ink)" data-act="setbank" data-k="' + k + '">' + (m.bank != null ? 'Aggiorna' : 'Salva') + '</button>' + (m.bank != null ? '<button class="btn sm" style="background:transparent;color:#C9CCD3;border:1px solid rgba(255,255,255,.25)" data-act="delbank" data-k="' + k + '">Togli</button>' : '') + '</div></div>';
+  if (needPrev) s += '<div class="box"><div class="sh"><b style="font-size:13px">Saldo di fine ' + mname(pk) + '</b>' + info('Il saldo parte da un valore previsto. Scrivi il saldo reale di fine ' + mname(pk) + ', come lo vedi in banca, e diventa esatto.') + '</div><div style="display:flex;gap:6px;margin-top:6px"><input id="prevbal" class="field" style="flex:1" inputmode="decimal" placeholder="al ' + lastDay(pk) + '/' + pk.slice(5, 7) + '/' + pk.slice(0, 4) + '" aria-label="Saldo di fine ' + mname(pk) + '"><button class="btn sm" data-act="setprev" data-k="' + k + '">Usa</button></div></div>';
+  // verifica con la banca
+  const due = certDue() && certDue().k === k, has = m.bank != null && !legacyBank(k);
+  if (has) s += '<div class="kv" style="margin-top:2px"><span style="color:' + G + '">✓ Banca al ' + fmtDate(bankDateOf(k)) + '</span><b>' + eurC(m.bank) + '</b></div>';
+  s += '<details class="fold" style="margin-top:8px;border-top:1px solid var(--line2)"' + (due ? ' open' : '') + '><summary>' + (has ? 'Modifica verifica' : 'Verifica con la banca') + (due ? ' <span class="chip chip-amber">da fare</span>' : '') + info('Scrivi il saldo che vedi in banca in un giorno qualsiasi del mese (estratto conto o app). Se non torna con i movimenti, ti aiuto a trovare la differenza.') + '</summary>' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap"><input id="bankdate" type="date" class="field" style="flex:1 1 130px" min="' + k + '-01" max="' + monthLast(k) + '" value="' + (m.bankDate || (ended ? monthLast(k) : new Date().toISOString().slice(0, 10))) + '" aria-label="Giorno del saldo">' +
+    '<input id="bankbal" class="field" style="flex:1 1 110px" inputmode="decimal" placeholder="Saldo €" value="' + (m.bank != null ? m.bank.toFixed(2).replace('.', ',') : '') + '" aria-label="Saldo della banca"></div>' +
+    '<div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm" data-act="setbank" data-k="' + k + '">' + (m.bank != null ? 'Aggiorna' : 'Salva') + '</button>' + (m.bank != null ? '<button class="btn ghost sm" data-act="delbank" data-k="' + k + '">Togli</button>' : '') + '</div></details>';
   // riconciliazione
   const b = bankInfo(k);
   if (b && Math.abs(b.diff) >= 1 && !m.bankAck && (hasTx(m) || b.cp.type === 'start')) {
     const from = b.cp.type === 'start' ? 'il saldo iniziale' : 'il saldo di fine ' + mname(b.cp.k);
-    s += '<div style="margin-top:12px;padding:12px;border-radius:12px;background:#FFF1D6;color:#5A3A06"><div style="font-weight:600;font-size:14px">' + (b.allTx ? 'I conti non tornano di ' + eur(b.diff, true) : 'Differenza di ' + eur(b.diff, true) + ' dal calcolato') + '</div>' +
-      '<div style="font-size:12px;margin-top:4px">' + (b.allTx ? 'Partendo da ' + from + ' (' + eur(b.cp.k ? endOf(b.cp.k) : num(db.startBalance)) + ') e sommando i movimenti di ' + b.span.map(mname).join(', ') + ' si arriva a ' + eurC(computedAt(k)) + ' il ' + fmtDate(bankDateOf(k)) + '. La banca dice ' + eurC(m.bank) + '.' : 'Non tutti i mesi da ' + from + ' hanno i movimenti importati: la differenza può venire anche dal budget previsto.') + '</div>' +
-      '<div style="font-size:12px;margin-top:8px;font-weight:600">Da dove viene?</div><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">';
-    if (b.cp.type !== 'bank') s += '<button class="btn sm" style="background:#fff;color:var(--ink);text-align:left;height:auto;padding:9px 12px;display:block" data-act="fixstart" data-k="' + k + '"><b>Il saldo di partenza era sbagliato</b><br><span style="font-weight:400;font-size:12px">Correggi ' + from + ' di ' + eur(b.diff, true) + ': tutti i mesi in mezzo si riallineano</span></button>';
-    if (b.allTx) s += '<button class="btn sm" style="background:#fff;color:var(--ink);text-align:left;height:auto;padding:9px 12px;display:block" data-act="addrett" data-k="' + k + '"><b>Mancano dei movimenti</b><br><span style="font-weight:400;font-size:12px">Aggiungi a ' + mname(k) + ' una rettifica di ' + eur(b.diff, true) + ', esclusa da spese ed entrate</span></button>';
-    s += '<button class="link" style="color:#5A3A06;text-align:left;padding:4px 0" data-act="bankack" data-k="' + k + '">Lascia così (da ' + mname(addM(k, 1)) + ' si riparte comunque dal saldo della banca)</button></div>';
-    if (b.cp.type === 'bank' && b.allTx) s += '<div style="font-size:12px;margin-top:6px">Anche ' + mname(b.cp.k) + ' è un saldo della banca, quindi la differenza viene da movimenti mancanti o contati due volte in ' + b.span.map(mname).join(', ') + '.</div>';
-    s += '</div>';
-  } else if (b && hasTx(m)) s += '<div style="font-size:12px;margin-top:10px;color:#A5EBC6">✓ ' + (Math.abs(b.diff) < 1 ? 'I movimenti tornano col saldo della banca.' : 'Differenza di ' + eur(b.diff, true) + ' lasciata così.') + '</div>';
-  return s + '<div id="close-res">' + closeRes(k) + '</div></div>';
+    const why = b.allTx ? 'Partendo da ' + from + ' (' + eur(b.cp.k ? endOf(b.cp.k) : num(db.startBalance)) + ') e sommando i movimenti di ' + b.span.map(mname).join(', ') + ' si arriva a ' + eurC(computedAt(k)) + ' il ' + fmtDate(bankDateOf(k)) + '. La banca dice ' + eurC(m.bank) + '.' + (b.cp.type === 'bank' ? ' Anche ' + mname(b.cp.k) + ' è verificato, quindi mancano movimenti o sono contati due volte.' : '') : 'Non tutti i mesi da ' + from + ' hanno i movimenti importati: la differenza può venire anche dal budget previsto.';
+    s += '<div class="box warn"><div class="sh"><b style="font-size:13px">Non torna di ' + eur(b.diff, true) + '</b>' + info(why) + '</div><div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">';
+    if (b.cp.type !== 'bank') s += '<button class="btn sm" style="justify-content:flex-start" data-act="fixstart" data-k="' + k + '" data-tip="' + esc('Correggi ' + from + ' di ' + eur(b.diff, true) + ': i mesi in mezzo si riallineano') + '">Correggi il saldo di partenza</button>';
+    if (b.allTx) s += '<button class="btn ghost sm" style="justify-content:flex-start" data-act="addrett" data-k="' + k + '" data-tip="' + esc('Rettifica di ' + eur(b.diff, true) + ' in ' + mname(k) + ', esclusa da spese ed entrate') + '">Aggiungi una rettifica</button>';
+    s += '<button class="link" style="text-align:left;padding:2px 0;color:var(--ink2)" data-act="bankack" data-k="' + k + '">Lascia così</button></div></div>';
+  } else if (b && hasTx(m)) s += '<div class="small" style="margin-top:8px;color:' + G + '">✓ ' + (Math.abs(b.diff) < 1 ? 'Torna con i movimenti' : 'Differenza di ' + eur(b.diff, true) + ' accettata') + '</div>';
+  return s + '</div>';
 }
 function closeRes(k) {
-  const m = M(k); if (m.real == null) return '';
-  const pe = predEnd(k), st = startOf(k), d = m.real - pe;
-  return '<div style="margin-top:16px;display:flex;flex-direction:column;gap:8px;font-size:14px"><div style="display:flex;justify-content:space-between"><span style="color:#C9CCD3">Saldo previsto</span><span>' + eur(pe) + '</span></div>' +
-    '<div style="display:flex;justify-content:space-between"><span style="color:#C9CCD3">Risparmio reale</span><span>' + eur(m.real - st - contrib(m) + fundSpend(m), true) + '</span></div>' +
-    '<div style="display:flex;justify-content:space-between;font-weight:600"><span>Scostamento</span><span style="color:' + (d >= 0 ? '#7FD3A6' : '#F59A8F') + '">' + eur(d, true) + '</span></div>' +
-    (m.closed ? '' : '<div class="small" style="color:#C9CCD3">Premi "Chiudi mese" per confermarlo.</div>') + '</div>';
+  const pe = predEnd(k), e = endOf(k), real = balState(k).id !== 'plan';
+  return '<div class="kv" style="margin-top:6px"><span>Inizio mese</span><b>' + eur(startOf(k)) + '</b></div>' +
+    (real ? '<div class="kv"><span>Previsto dal budget</span><b>' + eur(pe) + '</b></div><div class="kv"><span>Differenza</span><b>' + colr(e - pe, eur(e - pe, true)) + '</b></div>' : '');
 }
 function liveMonth(k) {
   const s = document.getElementById('sum'); if (s) s.innerHTML = monthSummary(k);
@@ -1007,17 +1025,13 @@ function confirmImport() {
   location.hash = '#mese-' + k;
 }
 function realCard(k) {
-  const m = M(k);
-  let s = '<div class="card"><div class="top"><h2>Movimenti reali</h2>' + (hasTx(m) ? '<span class="pill" style="background:var(--green-bg);color:var(--green-ink)">' + m.tx.length + ' importati</span>' : '') + '</div>';
-  s += '<p class="sub">Fai categorizzare l\'estratto conto a un assistente AI (Muse, Claude, ChatGPT…) e importa il risultato.</p>' +
-    '<div class="col" style="gap:8px;margin-top:12px">' +
-    '<div class="small" style="font-weight:600;color:var(--ink2)">1 · Copia il prompt e incollalo nell\'assistente, insieme al file dei movimenti della banca</div>' +
-    '<button class="btn sm" style="align-self:flex-start;display:inline-flex;align-items:center;gap:8px" data-act="promptcopy" data-k="' + k + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Copia prompt per l\'assistente</span></button>' +
-    '<div class="small">Contiene istruzioni, le tue voci di ' + mname(k) + ' e le tue scelte dei mesi passati. <button class="link" style="padding:0;font-size:12px" data-act="packdl" data-k="' + k + '">Oppure scarica il pacchetto JSON</button></div>' +
-    '<div class="small" style="font-weight:600;color:var(--ink2);margin-top:6px">2 · Importa il CSV che ti restituisce</div>' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn sm" style="display:inline-flex;align-items:center;cursor:pointer">Scegli file<input type="file" accept=".csv,.txt,.json,text/csv" data-act="impfile" data-k="' + k + '" style="display:none"></label><button class="btn ghost sm" data-act="imppastetoggle">Incolla testo</button></div>' +
-    (ui.pasteImp ? '<textarea class="field" id="imp-text" style="width:100%;height:90px;padding:10px;resize:vertical" placeholder="Incolla qui il CSV dell\'assistente" aria-label="CSV da importare"></textarea><button class="btn sm" data-act="imppaste" data-k="' + k + '" style="align-self:flex-start">Importa</button>' : '') +
-    (hasTx(m) ? '<button class="link" style="align-self:flex-start;color:var(--red-ink);padding:4px 0" data-act="txclear" data-k="' + k + '">Rimuovi i movimenti importati</button>' : '') + '</div>';
+  const m = M(k), n = hasTx(m) ? m.tx.length : 0;
+  const cp = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+  let s = '<div class="card"><div class="sh"><h2>Movimenti della banca</h2>' + info('Fai categorizzare l\'estratto conto a un assistente AI (Muse, Claude, ChatGPT…). 1: copia il prompt e incollalo nell\'assistente insieme al file della banca. 2: importa qui il CSV che ti restituisce. Il prompt contiene le tue voci di ' + mname(k) + ' e le scelte dei mesi passati.') + '<span class="sp"></span>' + (n ? '<span class="chip chip-green">' + n + ' importati</span>' : '') + '</div>';
+  s += '<div class="steps"><div class="stp"><span class="n">1</span><button class="btn sm" data-act="promptcopy" data-k="' + k + '">' + cp + '<span>Copia prompt</span></button><button class="link" style="font-size:12px;padding:0" data-act="packdl" data-k="' + k + '" data-tip="Scarica il pacchetto JSON al posto del prompt">JSON</button></div>' +
+    '<div class="stp"><span class="n">2</span><label class="btn ' + (n ? 'ghost ' : '') + 'sm" style="cursor:pointer">' + (n ? 'Reimporta CSV' : 'Importa CSV') + '<input type="file" accept=".csv,.txt,.json,text/csv" data-act="impfile" data-k="' + k + '" style="display:none"></label><button class="link" style="font-size:12px;padding:0" data-act="imppastetoggle">Incolla testo</button></div></div>' +
+    (ui.pasteImp ? '<textarea class="field" id="imp-text" style="width:100%;height:90px;padding:10px;resize:vertical;margin-top:10px" placeholder="Incolla qui il CSV dell\'assistente" aria-label="CSV da importare"></textarea><button class="btn sm" style="margin-top:6px" data-act="imppaste" data-k="' + k + '">Importa</button>' : '') +
+    (n ? '<button class="link" style="display:block;color:var(--red-ink);padding:8px 0 0;font-size:12px" data-act="txclear" data-k="' + k + '">Rimuovi i movimenti importati</button>' : '');
   return s + '</div>';
 }
 function reportCard(k) {
@@ -1032,12 +1046,12 @@ function reportCard(k) {
   const G = 'var(--green-ink)', R = 'var(--red-ink)';
   const good = dSave >= 0;
   // verdetto
-  let s = '<section class="card rep"><div class="top"><div><h2>Com\'è andata davvero</h2><p class="sub" style="margin-top:2px">Budget di ' + mname(k) + ' confrontato con ' + m.tx.length + ' movimenti reali</p></div></div>';
+  let s = '<section class="card rep"><div class="sh"><h2>Com\'è andata</h2>' + info('Il budget di ' + mname(k) + ' confrontato con ' + m.tx.length + ' movimenti reali. Tocca una voce per vedere i suoi movimenti.') + '<span class="sp"></span><span class="chip chip-grey">' + m.tx.length + ' movimenti</span></div>';
   const parts = [];
   if (Math.abs(dOut) >= 1) parts.push(dOut < 0 ? 'hai speso <b>' + eur(-dOut) + ' meno</b> del previsto' : 'hai speso <b>' + eur(dOut) + ' più</b> del previsto');
   else parts.push('hai speso esattamente quanto previsto');
   if (Math.abs(dInc) >= 1) parts.push(dInc > 0 ? 'sono entrati <b>' + eur(dInc) + ' in più</b>' : 'sono entrati <b>' + eur(-dInc) + ' in meno</b>');
-  s += '<div class="verdict" style="background:' + (good ? 'var(--green-bg)' : 'var(--red-bg)') + ';color:' + (good ? G : R) + '"><div class="vi" aria-hidden="true">' + (good ? '▲' : '▼') + '</div><div><div class="vt">' + (good ? 'Meglio del previsto: ' : 'Peggio del previsto: ') + eur(dSave, true) + ' di risparmio</div><div class="vs">Hai risparmiato <b>' + eur(saveR, true) + '</b> invece di ' + eur(saveP, true) + ': ' + parts.join(' e ') + '.</div></div></div>';
+  s += '<div class="verdict" style="background:' + (good ? 'var(--green-bg)' : 'var(--red-bg)') + ';color:' + (good ? G : R) + '"><div class="vi" aria-hidden="true">' + (good ? '▲' : '▼') + '</div><div><div class="vt">' + (good ? 'Meglio del budget di ' : 'Peggio del budget di ') + eur(Math.abs(dSave)) + '</div><div class="vs">' + parts.join(' · ').replace(/^./, (c) => c.toUpperCase()) + '</div></div></div>';
   // confronto previsto / reale
   const cmp = (lbl, p, r, col, better) => { const mx = Math.max(Math.abs(p), Math.abs(r), 1), d = r - p, ok = better(d);
     return '<div class="cmp"><div class="top" style="align-items:baseline"><span class="l">' + lbl + '</span><span class="pill" style="background:' + (Math.abs(d) < 1 ? 'var(--line2);color:var(--ink2)' : ok ? 'var(--green-bg);color:' + G : 'var(--red-bg);color:' + R) + '">' + (Math.abs(d) < 1 ? 'in linea' : eur(d, true)) + '</span></div>' +
@@ -1058,30 +1072,32 @@ function reportCard(k) {
       '<div class="dd" style="color:' + (Math.abs(x.d) < 1 ? 'var(--mute)' : x.d > 0 ? R : G) + '"><b>' + (Math.abs(x.d) < 1 ? '=' : eur(x.d, true)) + '</b><span>' + lab + '</span></div></summary>' +
       '<div class="txl">' + (txs.length ? txs.map((t) => '<div><span>' + t.data.slice(8, 10) + '/' + t.data.slice(5, 7) + '</span><span>' + esc(t.desc) + '</span><b style="color:' + (t.imp > 0 ? G : 'var(--ink)') + '">' + (t.imp > 0 ? '+' : '−') + fmtD(Math.abs(t.imp)) + ' €</b></div>').join('') : '<div class="small">Nessun movimento: il budget di questa voce non è stato usato.</div>') + '</div></details>';
   };
-  s += '<div class="dvh"><h3>Spese voce per voce</h3><div class="legend"><span><span class="sw" style="background:var(--green)"></span>sotto il budget</span><span><span class="sw" style="background:var(--red)"></span>sopra il budget</span><span>tocca una voce per i movimenti</span></div></div>';
-  if (over.length) s += '<div class="dgrp" style="color:' + R + '">Sopra il budget · ' + eur(over.reduce((a, x) => a + x.d, 0), true) + '</div>' + over.map(line).join('');
-  if (under.length) s += '<div class="dgrp" style="color:' + G + '">Sotto il budget · ' + eur(under.reduce((a, x) => a + x.d, 0), true) + '</div>' + under.map(line).join('');
-  if (even.length) s += '<div class="dgrp" style="color:var(--mute)">In linea</div>' + even.map(line).join('');
-  if (incI.length > 1 || incI.some((x) => Math.abs(x.d) >= 1)) s += '<div class="dgrp" style="color:var(--ink2)">Entrate</div>' + incI.map((x) => '<div class="ein"><span>' + esc(x.r.name) + (x.r.unplanned ? ' <span class="pill" style="background:var(--amber-bg);color:var(--amber-ink)">non prevista</span>' : '') + '</span><span class="small">' + eur(x.bud) + ' → <b style="color:var(--ink)">' + eur(x.real) + '</b></span><b style="color:' + (x.d >= 0 ? G : R) + '">' + (Math.abs(x.d) < 1 ? '=' : eur(x.d, true)) + '</b></div>').join('');
+  s += '<div class="dvh"><h3>Spese per voce</h3><div class="legend"><span><span class="sw" style="background:var(--green)"></span>sotto il budget</span><span><span class="sw" style="background:var(--red)"></span>sopra il budget</span></div></div>';
+  const top = (arr, n) => arr.slice(0, n), byGain = under.slice().sort((a, b) => a.d - b.d);
+  const oV = top(over, 3), uV = top(byGain, 3), oR = over.slice(3), uR = byGain.slice(3);
+  if (oV.length) s += '<div class="dgrp" style="color:' + R + '">Sopra il budget · ' + eur(over.reduce((a, x) => a + x.d, 0), true) + '</div>' + oV.map(line).join('');
+  if (uV.length) s += '<div class="dgrp" style="color:' + G + '">Sotto il budget · ' + eur(under.reduce((a, x) => a + x.d, 0), true) + '</div>' + uV.map(line).join('');
+  const showInc = incI.length > 1 || incI.some((x) => Math.abs(x.d) >= 1), restN = oR.length + uR.length + even.length + (showInc ? incI.length : 0);
+  if (restN) s += '<details class="fold" style="margin-top:6px;border-top:1px solid var(--line2)"><summary>Tutte le altre voci · ' + restN + '</summary>' +
+    (oR.length ? '<div class="dgrp" style="color:' + R + '">Sopra il budget</div>' + oR.map(line).join('') : '') +
+    (uR.length ? '<div class="dgrp" style="color:' + G + '">Sotto il budget</div>' + uR.map(line).join('') : '') +
+    (even.length ? '<div class="dgrp" style="color:var(--mute)">In linea</div>' + even.map(line).join('') : '') +
+    (showInc ? '<div class="dgrp" style="color:var(--ink2)">Entrate</div>' + incI.map((x) => '<div class="ein"><span>' + esc(x.r.name) + (x.r.unplanned ? ' <span class="pill" style="background:var(--amber-bg);color:var(--amber-ink)">non prevista</span>' : '') + '</span><span class="small">' + eur(x.bud) + ' → <b style="color:var(--ink)">' + eur(x.real) + '</b></span><b style="color:' + (x.d >= 0 ? G : R) + '">' + (Math.abs(x.d) < 1 ? '=' : eur(x.d, true)) + '</b></div>').join('') : '') + '</details>';
   // note finali
   const notes = [];
-  if (unp.length) notes.push('<b>' + eur(unp.reduce((a, x) => a + x.real, 0)) + '</b> in voci non previste (' + unp.map((x) => esc(x.r.name)).join(', ') + '): valuta se metterle a budget dal mese prossimo.');
-  const rett = m.tx.filter((t) => t.kind === 'rett'); if (rett.length) notes.push('Rettifica col saldo della banca: ' + eur(rett.reduce((a, t) => a + t.imp, 0), true) + ' (non conta come spesa o entrata).');
-  if (trasf.length) notes.push(trasf.length + ' trasferimenti tra conti tuoi esclusi (' + eur(trasf.reduce((a, t) => a + t.imp, 0), true) + ').');
-  if (c) notes.push('Accantonamenti di ' + eur(c) + ' contati come uscita in entrambi i casi.');
-  let quad;
-  if (m.realAuto) quad = '<span style="font-weight:600;color:var(--ink)">Saldo residuo a fine ' + mname(k) + ': ' + eur(m.real) + '</span> · calcolato dai movimenti' + (m.realAutoExact ? '' : ' (stima: inserisci il saldo di fine ' + mname(addM(k, -1)) + ' nella chiusura del mese)') + ', mese chiuso';
-  else if (!monthEnded(k)) quad = 'Mese in corso: saldo provvisorio <b>' + eur(calc) + '</b>. A fine mese importa i movimenti completi e il saldo residuo verrà calcolato e il mese chiuso.';
-  else if (m.real != null) { const q = m.real - calc; quad = Math.abs(q) < 1 ? '<span style="color:' + G + ';font-weight:600">✓ I movimenti tornano col saldo reale</span>' : '<span style="color:' + R + ';font-weight:600">I movimenti non tornano col saldo reale: mancano ' + eur(q, true) + '</span>'; }
-  else quad = 'Saldo di inizio mese + movimenti = <b>' + eur(calc) + '</b> <button class="btn ghost sm" style="margin-left:6px;height:34px" data-act="usecalc" data-k="' + k + '">Usalo come saldo reale</button>';
-  s += '<div class="repnotes">' + notes.map((n) => '<div>' + n + '</div>').join('') + '<div>' + quad + '</div></div>';
+  if (unp.length) notes.push(['amber', 'Non previste ' + eur(unp.reduce((a, x) => a + x.real, 0)), unp.map((x) => x.r.name).join(', ') + '\nValuta se metterle a budget dal mese prossimo']);
+  const rett = m.tx.filter((t) => t.kind === 'rett'); if (rett.length) notes.push(['grey', 'Rettifica ' + eur(rett.reduce((a, t) => a + t.imp, 0), true), 'Allineamento col saldo della banca:\nnon conta come spesa o entrata']);
+  if (trasf.length) notes.push(['grey', trasf.length + ' trasferimenti esclusi', 'Movimenti tra conti tuoi: ' + eur(trasf.reduce((a, t) => a + t.imp, 0), true)]);
+  if (c) notes.push(['blue', 'Accantonamenti ' + eur(c), 'Contati come uscita sia nel budget sia nel reale']);
+  const quad = monthEnded(k) && m.real == null && m.bank == null ? '<span class="small">Saldo dai movimenti: <b>' + eur(calc) + '</b></span><button class="btn ghost sm" data-act="usecalc" data-k="' + k + '">Usalo come saldo reale</button>' : '';
+  if (notes.length || quad) s += '<div class="repnotes">' + notes.map(([c2, t, tp]) => '<span class="chip chip-' + c2 + '" data-tip="' + esc(tp) + '">' + esc(t) + '</span>').join('') + quad + '</div>';
   return s + '</section>';
 }
 
 /* ---------- funds page ---------- */
 function fundsPage() {
   const k = keys()[keys().length - 1];
-  let h = '<div><h1>Accantonamenti</h1><p class="sub">Soldi messi da parte ogni mese per una spesa futura. Nel bilancio del mese contano come un\'uscita, così il risparmio è quello vero. Quando arriva la spesa, nella voce del mese scegli "da: nome fondo": non viene contata una seconda volta.</p></div>';
+  let h = '<div><div class="sh"><h1>Accantonamenti</h1>' + info('Soldi messi da parte ogni mese per una spesa futura. Nel bilancio del mese contano come un\'uscita, così il risparmio è quello vero. Quando arriva la spesa, nella voce del mese scegli "da: nome fondo": non viene contata una seconda volta.') + '</div></div>';
   h += '<div class="row" style="align-items:flex-start"><div class="grow col">';
   if (!db.funds.length) h += '<div class="card empty">Ancora nessun accantonamento.</div>';
   db.funds.forEach((f) => {
@@ -1116,7 +1132,7 @@ function scenPage() {
   if (!db.scen || !db.scen.cols.length) { const ks = keys(); db.scen = scenFromMonth(ks[ks.length - 1]); save(); }
   const sc = db.scen;
   charts.push(['scen', (W, H) => scenChart(W, H)]);
-  let h = '<div class="top" style="align-items:flex-end"><div><h1>Scenari</h1><p class="sub">Cosa succede se… Gli scenari non toccano il budget finché non ne applichi uno.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">' +
+  let h = '<div class="top" style="align-items:flex-end"><div><div class="sh"><h1>Scenari</h1>' + info('Cosa succede se… Gli scenari non toccano il budget finché non ne applichi uno.') + '</div></div><div style="display:flex;gap:8px;flex-wrap:wrap">' +
     '<button class="btn ghost" data-act="scenreset">Riparti dall\'ultimo mese</button>' + (sc.cols.length < 3 ? '<button class="btn" data-act="scenadd">+ Nuovo scenario</button>' : '') + '</div></div>';
   h += '<section class="kpis" id="sc-cards" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">' + scenCards() + '</section>';
   h += '<section class="card"><div class="top"><h2>Patrimonio nei prossimi 24 mesi</h2><div class="legend" id="sc-leg">' + sc.cols.map((c, i) => '<span><span style="width:16px;height:3px;background:' + SC_COLS[i] + ';border-radius:2px"></span>' + esc(c.name) + '</span>').join('') + '</div></div><div class="chart" data-chart="scen" style="height:220px;margin-top:12px"></div></section>';
@@ -1164,7 +1180,7 @@ function certSetting() {
 }
 function settingsPage() {
   const ks = keys();
-  return '<div><h1>Impostazioni</h1><p class="sub">I dati sono salvati solo in questo browser. Esporta un backup ogni tanto, e per spostarli su un altro dispositivo.</p></div>' +
+  return '<div><div class="sh"><h1>Impostazioni</h1>' + info('I dati sono salvati solo in questo browser. Esporta un backup ogni tanto, e per spostarli su un altro dispositivo.') + '</div></div>' +
     '<div class="row" style="align-items:flex-start"><div class="card grow"><h2>Saldo iniziale</h2><p class="sub">Saldo del conto all\'inizio di ' + label(ks[0]).toLowerCase() + ', il primo mese.</p><input class="field amt" style="margin-top:12px;width:140px" inputmode="decimal" value="' + esc(fmtN(num(db.startBalance))) + '" data-act="startbal" aria-label="Saldo iniziale">' +
     '<h2 style="margin-top:24px">Primo mese</h2><p class="sub">Per pianificare un mese precedente a ' + label(ks[0]).toLowerCase() + '.</p><button class="btn ghost sm" style="margin-top:12px" data-act="prepend">Aggiungi ' + label(addM(ks[0], -1)).toLowerCase() + '</button>' + certSetting() + '</div>' +
     '<div class="side"><div class="card"><h2>Backup</h2><p class="sub">JSON con mesi, accantonamenti e scenari.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" data-act="export">Esporta file</button><button class="btn ghost sm" data-act="copy">Copia negli appunti</button><label class="btn ghost sm" style="display:inline-flex;align-items:center;cursor:pointer">Importa<input type="file" accept="application/json,.json" data-act="import" style="display:none"></label></div><textarea class="field" id="paste-json" placeholder="…oppure incolla qui un backup" style="width:100%;height:80px;margin-top:12px;padding:10px;resize:vertical" aria-label="Backup da incollare"></textarea><button class="btn ghost sm" style="margin-top:8px" data-act="pasteimport">Importa testo incollato</button></div>' +
@@ -1260,9 +1276,10 @@ document.addEventListener('click', (e) => {
   if (a === 'setbank') {
     const kk = t.dataset.k, v = val('bankbal').trim(); if (!v) { document.getElementById('bankbal').focus(); return; }
     const m = M(kk); let d = val('bankdate') || monthLast(kk); if (d < kk + '-01' || d > monthLast(kk)) d = monthLast(kk);
-    m.bank = num(v); if (d === monthLast(kk)) delete m.bankDate; else m.bankDate = d; m.closed = monthEnded(kk); m.real = Math.round(bankEnd(kk) * 100) / 100; delete m.realAuto; delete m.bankAck; save(); render(); return;
+    m.bank = num(v); m.bankBy = 'user'; if (d === monthLast(kk)) delete m.bankDate; else m.bankDate = d; m.closed = monthEnded(kk); m.real = Math.round(bankEnd(kk) * 100) / 100; delete m.realAuto; delete m.bankAck; save(); render(); return;
   }
-  if (a === 'delbank') { const m = M(t.dataset.k); delete m.bank; delete m.bankAck; delete m.bankDate; m.real = null; m.closed = false; if (hasTx(m)) autoBalance(t.dataset.k); save(); render(); return; }
+  if (a === 'delbank' || a === 'bankno') { const m = M(t.dataset.k); delete m.bank; delete m.bankAck; delete m.bankDate; delete m.bankBy; m.real = null; m.closed = false; if (hasTx(m)) autoBalance(t.dataset.k); save(); render(); return; }
+  if (a === 'bankyes') { M(t.dataset.k).bankBy = 'user'; save(); render(); return; }
   if (a === 'bankack') { M(t.dataset.k).bankAck = true; save(); render(); return; }
   if (a === 'fixstart') {
     const kk = t.dataset.k, b = bankInfo(kk); if (!b) return;
@@ -1281,7 +1298,7 @@ document.addEventListener('click', (e) => {
   if (a === 'setprev') {
     const kk = t.dataset.k, v = val('prevbal').trim(); if (!v) { document.getElementById('prevbal').focus(); return; }
     const pk = addM(kk, -1), n = num(v);
-    if (M(pk)) { const pm = M(pk); pm.bank = n; pm.real = n; pm.closed = true; delete pm.realAuto; } else db.startBalance = n;
+    if (M(pk)) { const pm = M(pk); pm.bank = n; pm.bankBy = 'user'; pm.real = n; pm.closed = true; delete pm.realAuto; } else db.startBalance = n;
     if (M(kk).realAuto === undefined && monthEnded(kk)) autoBalance(kk);
     save(); render(); return;
   }
@@ -1354,15 +1371,24 @@ document.addEventListener('pointerup', () => { pDown = false; if (pending) setTi
 
 /* ---------- tooltip ---------- */
 const tip = document.getElementById('tip');
-function showTip(el, ev) { tip.textContent = el.dataset.tip; tip.style.display = 'block'; const w = tip.offsetWidth, hgt = tip.offsetHeight; let x = ev.clientX + 14, y = ev.clientY - hgt - 10; if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (y < 8) y = ev.clientY + 16; tip.style.left = Math.max(8, x) + 'px'; tip.style.top = y + 'px'; }
-document.addEventListener('pointermove', (e) => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el) showTip(el, e); else tip.style.display = 'none'; });
-document.addEventListener('scroll', () => { tip.style.display = 'none'; }, true);
+function placeTip(txt, x0, y0, wide) { tip.textContent = txt; tip.className = wide ? 'wide' : ''; tip.style.display = 'block'; const w = tip.offsetWidth, hgt = tip.offsetHeight; let x = x0 + 14, y = y0 - hgt - 10; if (x + w > innerWidth - 8) x = Math.max(8, x0 - w - 14); if (y < 8) y = y0 + 18; tip.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + 'px'; tip.style.top = y + 'px'; }
+function showTip(el, ev) { placeTip(el.dataset.tip || el.dataset.info, ev.clientX, ev.clientY, !!el.dataset.info); }
+let tipPinned = null;
+document.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch' || tipPinned) return; const el = e.target.closest && e.target.closest('[data-tip],[data-info]'); if (el) showTip(el, e); else tip.style.display = 'none'; });
+document.addEventListener('click', (e) => { // tocco su "i" (e su telefono anche sui grafici): mostra la spiegazione
+  const el = e.target.closest && e.target.closest('.info,[data-tip]');
+  if (tipPinned) { tipPinned.classList.remove('on'); }
+  if (el && el.classList.contains('info')) { e.preventDefault(); e.stopPropagation(); if (tipPinned === el) { tipPinned = null; tip.style.display = 'none'; return; } const r = el.getBoundingClientRect(); tipPinned = el; el.classList.add('on'); placeTip(el.dataset.info, r.left + r.width / 2, r.top, true); return; }
+  tipPinned = null; if (!(el && e.pointerType !== 'mouse' && el.dataset.tip)) tip.style.display = 'none';
+  else { const r = el.getBoundingClientRect(); placeTip(el.dataset.tip, r.left + r.width / 2, r.top, false); }
+}, true);
+document.addEventListener('scroll', () => { tip.style.display = 'none'; if (tipPinned) { tipPinned.classList.remove('on'); tipPinned = null; } }, true);
 
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawCharts, 150); });
 // mesi finiti con movimenti importati prima di questa versione: si chiudono col saldo calcolato
 function closeImportedMonths() {
   if (!db || !db.months) return; let changed = false;
-  keys().forEach((k) => { const m = M(k); if (m.closed && m.real != null && !m.realAuto && m.bank == null) { m.bank = m.real; changed = true; } }); // un saldo scritto a mano è quello della banca
+  keys().forEach((k) => { const m = M(k); if (m.closed && m.real != null && !m.realAuto && m.bank == null) { m.bank = m.real; changed = true; } if (m.bank != null && !m.bankBy && !hasTx(m)) { m.bankBy = 'user'; changed = true; } }); // un saldo scritto a mano è quello della banca; se il mese ha movimenti si chiede conferma
   keys().forEach((k) => {
     const m = M(k); if (!hasTx(m) || !monthEnded(k) || m.closed) return;
     if (m.real != null) { m.closed = true; changed = true; } // saldo già presente ma mese non chiuso

@@ -47,6 +47,6 @@ Ogni mese ha un solo saldo, con un'etichetta che dice quanto è affidabile:
 
 - **Previsto**: calcolato dal budget.
 - **Reale** (o **In corso** se il mese non è finito): calcolato dai movimenti importati.
-- **✓ Verificato**: confermato con la banca. Nella pagina del mese, card **Saldo a fine mese → Verifica con la banca**, scegli il giorno e scrivi il saldo. Va bene qualsiasi giorno e qualsiasi fonte (estratto conto o app della banca), anche a mese passato.
+- **✓ Verificato**: confermato con la banca. Nella pagina del mese, card **Saldo del conto → Verifica con la banca**, scegli il giorno e scrivi il saldo. Va bene qualsiasi giorno e qualsiasi fonte (estratto conto o app della banca), anche a mese passato.
 
 Un saldo verificato è un punto fermo: i mesi dopo ripartono da lì. Se non torna con i movimenti, Sparagnapp mostra la differenza e ti fa scegliere se correggere il saldo di partenza o aggiungere una rettifica. In **Impostazioni** scegli ogni quanto ricevere il promemoria; in Panoramica compare un avviso quando è il momento.

@@ -122,7 +122,7 @@ details.dv summary:hover{background:var(--line2)}
 .ein{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 92px;gap:12px;align-items:center;padding:8px 4px;border-top:1px solid var(--line2);font-size:13.5px}.ein>b{text-align:right}
 .repnotes{margin-top:12px;padding-top:10px;border-top:1px solid var(--line2);display:flex;flex-wrap:wrap;gap:6px}
 #tip{position:fixed;z-index:70;pointer-events:none;background:#121A15;color:#fff;font-size:12px;line-height:1.45;padding:8px 10px;border-radius:8px;white-space:pre;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
-#tip.wide{white-space:normal;max-width:280px}
+#tip.wide{white-space:pre-line;max-width:280px}
 .hit{fill:transparent;cursor:crosshair}.hit:hover{fill:rgba(18,26,21,.04)}
 .onb{max-width:500px;margin:6vh auto 0}
 .onb label{display:block;font-size:12.5px;color:var(--mute);margin:14px 0 6px}
@@ -134,21 +134,29 @@ details.dv summary:hover{background:var(--line2)}
 .big{font-size:28px;font-weight:650}
 .kv{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--ink2);padding:2px 0}.kv b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 nav a svg,nav .short{display:none}
-@media (max-width:1080px){.s8,.s6{grid-column:span 12}.s4{grid-column:span 6}.k5{grid-template-columns:repeat(3,minmax(0,1fr))}.mgrid{grid-template-columns:1fr}.mgrid>aside{order:-1}}
-@media (max-width:700px){
-  .s4{grid-column:span 12}.dash>.tm{order:-1}.k5 .kpi:last-child{grid-column:span 2}.rep .cmps{display:none}.hero select{display:none}.k4,.k5{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .v{font-size:20px}
-  nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border:0;border-top:1px solid var(--line);border-radius:0;justify-content:space-around;gap:0;padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
-  nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;padding:5px 2px;border-radius:10px}
-  nav a.on{background:transparent;color:var(--green)}nav a svg,nav .short{display:block}nav .full{display:none}
-  .wrap{padding:calc(12px + env(safe-area-inset-top)) 12px calc(90px + env(safe-area-inset-bottom))}
-  .cmps{grid-template-columns:1fr}details.dv summary,.ein{grid-template-columns:minmax(0,1fr) 84px}.dbar{grid-column:1/-1;grid-row:2}.verdict .vt{font-size:16px}
-  h1{font-size:21px}.hero h1{font-size:22px}.amt{width:82px}.card{padding:13px}
-}
 .banner{display:flex;align-items:flex-start;gap:8px;background:var(--blue-bg);color:var(--blue-ink);border-radius:10px;padding:10px 12px;font-size:12.5px}
 .dark{background:var(--deep);color:#fff;border-radius:14px;padding:16px}.dark .sub{color:#C9CCD3}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;margin-top:14px;color:var(--ink)}.check input{width:18px;height:18px;margin-top:1px}
 .tm-hero{position:relative;overflow:hidden;margin:-14px -16px 12px;padding:14px 16px 12px;border-radius:14px 14px 0 0}
 .tm-hero .fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.tm-hero>*:not(canvas){position:relative;z-index:1}
+.huge{font-size:38px;font-weight:700;letter-spacing:-.035em;line-height:1.1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.worth{display:flex;flex-direction:column}.worth-c{flex:1;min-height:180px;margin:10px 0}
+.seg.wide{display:flex;background:var(--line2);border:0}.seg.wide button{flex:1}.seg.wide button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(16,24,20,.14)}
+.split{margin-top:14px}.split-b{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden}
+.split-l{display:flex;justify-content:space-between;margin-top:8px;font-size:12.5px;color:var(--mute)}.split-l .l{display:flex;align-items:center;gap:6px}.split-l>div:last-child .l{justify-content:flex-end}.split-l b{font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.tm{display:flex;flex-direction:column}.tm-main{display:flex;align-items:center;gap:14px}.tm-main .big{margin:1px 0}.tm-rows{margin:12px 0}.tm-rows .kv{padding:5px 0;font-size:13px}.kv.tot{border-top:1px solid var(--line2);margin-top:4px;padding-top:8px!important;font-weight:600}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.tri>div{padding:0 16px;border-left:1px solid var(--line2);min-width:0}.tri>div:first-child{padding-left:0;border:0}.tri>div:last-child{padding-right:0}
+.tri .l{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mute);font-weight:500}.tri .v{font-size:21px;font-weight:650;margin-top:4px;white-space:nowrap}.tri .s{font-size:12px;color:var(--mute)}
+.subh{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;margin:14px 0 2px}
+.li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line2);font-size:13px}.li .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.li small{display:block;color:var(--mute);font-size:11.5px}.li b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.li .d{width:28px;height:28px;border-radius:8px;background:var(--line2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--ink2);flex-shrink:0}
+.cats{margin-top:4px}.cat{border-top:1px solid var(--line2)}.cat:first-child{border:0}.cat summary{list-style:none;cursor:pointer;border-radius:8px}.cat summary::-webkit-details-marker{display:none}
+.cr{padding:10px 0;font-size:13.5px}.cr .ct{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;font-variant-numeric:tabular-nums;white-space:nowrap}.cr .n{font-weight:550;overflow:hidden;text-overflow:ellipsis}.cr>.small{margin-top:4px}
+.cat summary .n::after{content:' ›';color:var(--mute)}.cat[open] summary .n::after{content:' ⌄'}.cin{padding:0 0 6px 12px;border-left:2px solid var(--line2);margin-left:2px}.cr.in{padding:6px 0;font-size:12.5px}.cr.in .n{font-weight:400}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px 24px;margin-top:10px}
+.flow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.flow>div{min-width:0}.flow>div:last-child{text-align:right}.flow>svg{flex-shrink:0}
+.flow .l{font-size:12.5px;color:var(--mute);font-weight:500}.flow .v{font-size:28px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}.flow .s{font-size:12.5px;color:var(--mute);display:flex;align-items:center;gap:6px;min-height:20px}.flow>div:last-child .s{justify-content:flex-end}
+.sgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
 .alerts{display:flex;flex-direction:column;gap:6px}
 .alert{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:10px;padding:9px 12px;font-size:13px}
 .alert .sp{flex:1}.alert a{font-weight:600;white-space:nowrap}
@@ -159,6 +167,16 @@ details.fold>summary::-webkit-details-marker{display:none}
 details.fold>summary::after{content:'›';margin-left:auto;color:var(--mute);transition:transform .15s}details.fold[open]>summary::after{transform:rotate(90deg)}
 .steps{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .stp{display:flex;align-items:center;gap:10px}.stp .n{width:20px;height:20px;border-radius:50%;background:var(--line2);color:var(--ink2);font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+@media (max-width:1080px){.s8,.s6{grid-column:span 12}.s4{grid-column:span 6}.k5{grid-template-columns:repeat(3,minmax(0,1fr))}.sgrid{grid-template-columns:1fr;gap:0}.mgrid{grid-template-columns:1fr}.mgrid>aside{order:-1}}
+@media (max-width:700px){
+  .s4{grid-column:span 12}.dash>.tm{order:-1}.flow .v{font-size:25px}.tri>div{padding:0 9px}.tri .v{font-size:17px}.tri .s{font-size:11px}.tri .l{font-size:11.5px;gap:4px}.huge{font-size:36px}.rep .cmps{display:none}.hero select{display:none}.k4,.k5{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .v{font-size:20px}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border:0;border-top:1px solid var(--line);border-radius:0;justify-content:space-around;gap:0;padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
+  nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;padding:5px 2px;border-radius:10px}
+  nav a.on{background:transparent;color:var(--green)}nav a svg,nav .short{display:block}nav .full{display:none}
+  .wrap{padding:calc(12px + env(safe-area-inset-top)) 12px calc(90px + env(safe-area-inset-bottom))}
+  .cmps{grid-template-columns:1fr}details.dv summary,.ein{grid-template-columns:minmax(0,1fr) 84px}.dbar{grid-column:1/-1;grid-row:2}.verdict .vt{font-size:16px}
+  h1{font-size:21px}.hero h1{font-size:22px}.amt{width:82px}.card{padding:13px}
+}
 </style>
 </head>
 <body>
@@ -185,7 +203,7 @@ const fmtN = (n) => Math.round(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!
 const eurC = (n) => (n < 0 ? '−' : '') + Math.abs(n).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €';
 const eur2 = (n) => (n < 0 ? '−' : '+') + Math.abs(n).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' €';
 const eur = (n, sign) => (n < 0 ? '−' : (sign && n > 0 ? '+' : '')) + fmtN(n) + ' €';
-const pct = (x) => (Math.round(x * 1000) / 10).toString().replace('.', ',') + '%';
+const pct = (x) => (Math.round(x * 1000) / 10).toString().replace('.', ',').replace('-', '−') + '%';
 const MN = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
 const addM = (k, n) => { let [y, m] = k.split('-').map(Number); m += n; y += Math.floor((m - 1) / 12); m = ((m - 1) % 12 + 12) % 12 + 1; return y + '-' + String(m).padStart(2, '0'); };
 const label = (k) => { const [y, m] = k.split('-').map(Number); return MN[m - 1] + ' ' + y; };
@@ -223,7 +241,7 @@ const isReal = (k) => isClosed(k) || M(k).bank != null || !!(M(k).tx && M(k).tx.
 const isClosed = (k) => M(k).closed && M(k).real != null;
 function fundSaved(f, uptoKey) {
   let s = num(f.initial);
-  keys().forEach((k) => { if (k > uptoKey) return; const m = M(k); s += num((m.funds || {})[f.id]); m.groups.forEach((g) => g.rows.forEach((r) => { if (r.fundId === f.id) s -= num(r.amount); })); });
+  keys().forEach((k) => { if (k > uptoKey) return; const m = M(k); s += num((m.funds || {})[f.id]); m.groups.forEach((g) => g.rows.forEach((r) => { if (r.fundId === f.id) s -= hasTx(m) ? rowReal(m, g, r) : num(r.amount); })); });
   return s;
 }
 function monthsBetween(a, b) { const [y1, m1] = a.split('-').map(Number), [y2, m2] = b.split('-').map(Number); return (y2 - y1) * 12 + (m2 - m1); }
@@ -303,7 +321,6 @@ function onboarding() {
 }
 
 /* ---------- home ---------- */
-function monthStats(k) { const x = monthNums(k); return { k, a: x.a, o: x.sp + x.c, save: x.save, closed: isClosed(k), real: x.real }; }
 // numeri del mese: reali (movimenti importati o saldo di chiusura) e previsti
 function monthNums(k) {
   const m = M(k), c = contrib(m), pa = inc(m), psp = spend(m), psave = pa - psp - c;
@@ -311,26 +328,11 @@ function monthNums(k) {
   if (hasTx(m)) {
     real = true; src = 'movimenti';
     a = 0; sp = 0;
-    m.groups.forEach((g) => g.rows.forEach((r) => { const v = rowReal(m, g, r) || 0; if (g.type === 'in') a += v; else sp += v; }));
+    m.groups.forEach((g) => g.rows.forEach((r) => { const v = rowReal(m, g, r) || 0; if (g.type === 'in') a += v; else if (!r.fundId) sp += v; }));
   }
   let save = a - sp - c;
   if (isClosed(k)) { save = m.real - startOf(k) - c + fundSpend(m); if (!real) { real = true; src = 'saldo'; } }
   return { k, real, src, a, sp, c, save, pa, psp, psave, hasTx: hasTx(m) };
-}
-function pvrChart(R, W, H) {
-  const B = 18, T = 16, n = R.length, slot = W / Math.max(n, 3), bw = Math.max(8, Math.min(18, slot / 3.2));
-  const vals = R.flatMap((x) => [x.save, x.psave]), hi = Math.max(0, ...vals), lo = Math.min(0, ...vals), span = Math.max(1, hi - lo);
-  const y = (v) => T + (H - T - B) * (hi - v) / span, zero = y(0);
-  let s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Risparmio previsto e reale per mese"><line x1="0" x2="' + W + '" y1="' + zero + '" y2="' + zero + '" stroke="#C7CCD6"/>';
-  R.forEach((x, i) => {
-    const cx = slot * i + slot / 2, d = x.save - x.psave;
-    const bar = (v, xx, fill, stroke) => { const y1 = Math.min(y(v), zero), h = Math.max(1.5, Math.abs(y(v) - zero)); return '<rect x="' + xx + '" y="' + y1 + '" width="' + bw + '" height="' + h + '" rx="3" fill="' + fill + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="1.5" stroke-dasharray="3 2"' : '') + '/>'; };
-    s += bar(x.psave, cx - bw - 1, '#E9ECEF', '#9AA1AC') + bar(x.save, cx + 1, x.save >= 0 ? '#0F7A48' : '#EF6B5E');
-    s += '<text x="' + cx + '" y="' + (Math.min(y(x.save), y(x.psave), zero) - 4) + '" text-anchor="middle" style="font-weight:600;fill:' + (d >= 0 ? '#0E6B3F' : '#B42318') + '">' + eur(d, true).replace(' €', '') + '</text>';
-    s += '<text x="' + cx + '" y="' + (H - 3) + '" text-anchor="middle">' + short(x.k).split(' ')[0] + '</text>';
-    s += '<rect class="hit" x="' + (cx - slot / 2) + '" y="0" width="' + slot + '" height="' + (H - B) + '" data-tip="' + esc(label(x.k) + '\nRisparmio previsto ' + eur(x.psave, true) + '\nRisparmio reale ' + eur(x.save, true) + '\nDifferenza ' + eur(d, true) + '\nFonte: ' + (x.src === 'movimenti' ? 'movimenti importati' : 'saldo di chiusura')) + '"/>';
-  });
-  return s + '</svg>';
 }
 function flowChart(ks, W, H) {
   const B = 22, T = 18, N = ks.map(monthNums);
@@ -374,7 +376,7 @@ const fmt1 = (n) => (Math.round(n * 10) / 10).toString().replace('.', ',');
 function alerts() {
   const ks = keys(), n = nowKey(), last = ks[ks.length - 1], A = [];
   const leg = ks.filter(legacyBank); if (leg.length) A.push(['Saldi di ' + leg.map(mname).join(', ') + ' da confermare', '#mese-' + leg[0], 'Conferma']);
-  const due = certDue(); if (due) A.push(['Verifica il saldo con la banca: l\'ultima volta ' + (due.last ? 'a ' + mname(due.last) : 'mai'), '#mese-' + due.k, 'Verifica']);
+  const due = certDue(); if (due) A.push([due.last ? 'Saldo da verificare con la banca (ultima volta a ' + mname(due.last) + ')' : 'Saldo mai verificato con la banca', '#mese-' + due.k, 'Verifica']);
   const todo = ks.filter((k) => monthEnded(k) && !isReal(k) && k >= addM(n, -1));
   if (todo.length) A.push([label(todo[todo.length - 1]) + ' è finito: importa i movimenti', '#mese-' + todo[todo.length - 1], 'Importa']);
   if (!ks.includes(n) && n > last) A.push([label(n) + ' non è ancora pianificato', '#mese-' + addM(last, 1), 'Pianifica']);
@@ -382,79 +384,129 @@ function alerts() {
 }
 
 /* ---------- home ---------- */
+function focusKey() { const c = curKey(); if (hasTx(M(c))) return c; const t = keys().filter((k) => hasTx(M(k))); return t.length ? t[t.length - 1] : c; }
+function splitBar(tot, set) { // quanto del saldo è libero e quanto è già destinato ai fondi
+  if (set < 1) return '';
+  const free = tot - set, w = tot > 0 ? Math.max(0, Math.min(100, free / tot * 100)) : 0;
+  return '<div class="split"><div class="split-b"><div style="width:' + w + '%;background:var(--green)"></div><div style="flex:1;background:var(--blue)"></div></div>' +
+    '<div class="split-l"><div><span class="l"><span class="dot" style="background:var(--green)"></span>Disponibili</span><b>' + eur(free) + '</b></div><div style="text-align:right"><span class="l"><span class="dot" style="background:var(--blue)"></span>Accantonati</span><b>' + eur(set) + '</b></div></div></div>';
+}
 function homePage() {
   const all = keys(); const ks = ui.range ? all.slice(-ui.range) : all;
-  const w = currentWealth(), N = ks.map(monthNums);
+  const w = currentWealth(), N = ks.map(monthNums), fk = focusKey();
   const totInc = N.reduce((a, x) => a + x.a, 0), totSave = N.reduce((a, x) => a + x.save, 0), totOut = N.reduce((a, x) => a + x.sp + x.c, 0);
   const avgSave = totSave / ks.length, avgOut = totOut / ks.length, delta = w.v - startOf(ks[0]);
   const R = N.filter((x) => x.real), dev = R.reduce((a, x) => a + (x.save - x.psave), 0);
   charts.push(['wealth', (W, H) => wealthChart(ks, W, H)], ['flow', (W, H) => flowChart(ks, W, H)]);
-  let h = '<div class="ph"><div><h1>Panoramica</h1><div class="small" style="margin-top:3px">' + label(ks[0]) + ' – ' + label(ks[ks.length - 1]) + '</div></div>' +
-    '<div class="seg" role="group" aria-label="Periodo">' + [[6, '6 mesi'], [12, '12 mesi'], [0, 'Tutto']].map(([v, t]) => '<button data-act="range" data-v="' + v + '" class="' + (ui.range === v ? 'on' : '') + '" aria-pressed="' + (ui.range === v) + '">' + t + '</button>').join('') + '</div></div>';
-  h += alerts();
-  h += '<section class="kpis k4">' +
-    kpiI('Patrimonio', eur(w.v), chip(balState(w.key)) + colr(delta, (delta >= 0 ? '▲ ' : '▼ ') + eur(Math.abs(delta))) + '<span>nel periodo</span>', 'Saldo del conto a fine ' + mname(w.key) + ', l\'ultimo mese con dati reali.' + (db.funds.length ? ' Di cui ' + eur(fundsTotal(w.key)) + ' negli accantonamenti.' : '')) +
-    kpiI('Risparmio medio', colr(avgSave, eur(avgSave, true)), 'al mese' + (totInc ? ' · ' + pct(totSave / totInc) + ' delle entrate' : ''), 'Entrate meno spese e accantonamenti, in media al mese. Dati reali dove ci sono, budget per gli altri mesi.') +
-    kpiI('Rispetto al budget', R.length ? colr(dev, eur(dev, true)) : '—', R.length ? 'su ' + R.length + (R.length === 1 ? ' mese reale' : ' mesi reali') : 'nessun mese reale', 'Quanto hai risparmiato in più (o in meno) del budget, sommando i mesi con dati reali.') +
-    kpiI('Autonomia', avgOut ? fmt1(w.v / avgOut) + ' mesi' : '—', 'uscite medie ' + eur(avgOut) + '/mese', 'Per quanti mesi il patrimonio coprirebbe spese e accantonamenti medi, senza entrate.') + '</section>';
-  h += '<div class="dash">';
-  h += '<section class="card s8" style="display:flex;flex-direction:column"><div class="sh"><h2>Patrimonio</h2>' + info('Saldo del conto a fine di ogni mese. Linea piena: dati reali. Tratteggio: previsto, più una proiezione di 6 mesi col budget ricorrente. Cerchio verde: saldo verificato con la banca.') + '<span class="sp"></span><div class="legend"><span><span style="width:14px;height:2px;background:var(--blue);border-radius:2px"></span>Reale</span><span><span style="width:14px;border-top:2px dashed var(--blue-soft)"></span>Previsto</span><span><span style="width:9px;height:9px;border:2px solid var(--green);border-radius:50%"></span>Verificato</span></div></div><div data-chart="wealth" style="flex:1;min-height:190px;margin-top:8px"></div></section>';
+  let h = '<h1 class="sr-only">Panoramica</h1>' + alerts() + '<div class="dash">';
+  // 1. patrimonio
+  h += '<section class="card s8 worth"><div class="sh"><h2>Patrimonio</h2>' + info('Saldo del conto a fine ' + mname(w.key) + ', l\'ultimo mese con dati reali. Nel grafico: linea piena i dati reali, tratteggio il previsto e una proiezione di 6 mesi col ritmo tipico del tuo budget, cerchio verde i saldi verificati con la banca.') + '<span class="sp"></span>' + chip(balState(w.key)) + '</div>' +
+    '<div class="huge">' + eur(w.v) + '</div><div class="small">' + colr(delta, '<b>' + (delta >= 0 ? '▲ ' : '▼ ') + eur(Math.abs(delta)) + '</b>') + ' da inizio ' + label(ks[0]).toLowerCase() + '</div>' +
+    '<div data-chart="wealth" class="worth-c"></div>' +
+    '<div class="seg wide" role="group" aria-label="Periodo">' + [[6, '6 mesi'], [12, '12 mesi'], [0, 'Tutto']].map(([v, t]) => '<button data-act="range" data-v="' + v + '" class="' + (ui.range === v ? 'on' : '') + '" aria-pressed="' + (ui.range === v) + '">' + t + '</button>').join('') + '</div>' +
+    splitBar(w.v, fundsTotal(w.key)) + '</section>';
+  // 2. mese in corso
   h += '<section class="card s4 tm">' + thisMonth() + '</section>';
-  h += '<section class="card s4"><div class="sh"><h2>Bilancio mensile</h2>' + info('Entrate e uscite di ogni mese. Barre piene: dati reali, con la tacca scura del budget. Barre chiare: solo previsto. Il numero è il risparmio del mese.') + '<span class="sp"></span><div class="legend"><span><span class="sw" style="background:var(--green)"></span>Entrate</span><span><span class="sw" style="background:var(--red)"></span>Spese</span><span><span class="sw" style="background:var(--blue)"></span>Fondi</span></div></div><div data-chart="flow" style="height:170px;margin-top:10px"></div></section>';
-  h += '<section class="card s4">' + realOverview(ks) + '</section>';
-  const tabs = [['out', 'Uscite'], ['in', 'Entrate'], ['fondi', 'Fondi']], tab = ui.whereTab || 'out';
-  h += '<section class="card s4"><div class="seg" role="tablist" style="margin-bottom:10px">' + tabs.map(([v, t]) => '<button role="tab" aria-selected="' + (tab === v) + '" data-act="wtab" data-v="' + v + '" class="' + (tab === v ? 'on' : '') + '">' + t + '</button>').join('') + '</div>' +
-    (tab === 'in' ? incomeSources(ks) : tab === 'fondi' ? '<div class="sh"><h2>Accantonamenti</h2><span class="sp"></span><a href="#fondi" style="font-size:12.5px">Gestisci</a></div>' + fundsMini() : whereMoney(ks)) + '</section>';
+  // 3. tre indicatori
+  const tri = (l, v, s, it) => '<div><div class="l">' + l + info(it) + '</div><div class="v">' + v + '</div><div class="s">' + s + '</div></div>';
+  h += '<section class="card s12 tri">' +
+    tri('Risparmio', colr(avgSave, eur(avgSave, true)), 'al mese' + (totInc ? ' · ' + pct(totSave / totInc) : ''), 'Entrate meno spese e accantonamenti, in media al mese e in percentuale delle entrate. Dati reali dove ci sono, budget per gli altri mesi.') +
+    tri('Sul budget', R.length ? colr(dev, eur(dev, true)) : '—', R.length ? 'in ' + R.length + (R.length === 1 ? ' mese' : ' mesi') : 'nessun dato', 'Quanto hai risparmiato in più (o in meno) del budget, sommando i mesi con dati reali.') +
+    tri('Autonomia', avgOut ? fmt1(w.v / avgOut) + ' mesi' : '—', 'senza entrate', 'Per quanti mesi il patrimonio coprirebbe uscite medie di ' + eur(avgOut) + ' al mese, senza entrate.') + '</section>';
+  // 4. dettaglio
+  h += '<section class="card s4">' + paceCard(fk) + '</section>';
+  h += '<section class="card s4">' + catCard(fk) + '</section>';
+  h += '<section class="card s4"><div class="sh"><h2>Entrate e uscite</h2>' + info('Barre piene: dati reali, con la tacca scura del budget. Barre chiare: solo previsto. Il numero è il risparmio del mese.') + '</div><div data-chart="flow" style="height:170px;margin-top:10px"></div><div class="legend" style="margin-top:8px"><span><span class="sw" style="background:var(--green)"></span>Entrate</span><span><span class="sw" style="background:var(--red)"></span>Spese</span>' + (N.some((x) => x.c) ? '<span><span class="sw" style="background:var(--blue)"></span>Accantonamenti</span>' : '') + '</div>' + watchList(ks) + '</section>';
+  if (db.funds.length) { const lk = curKey(); h += '<section class="card s12"><div class="sh"><h2>Accantonamenti</h2><span class="sp"></span><a href="#fondi" style="font-size:12.5px">Gestisci</a></div><div class="fgrid">' + db.funds.map((f) => fundBar(f, lk)).join('') + '</div></section>'; }
   return h + '</div>';
+}
+function ring(p, over) {
+  const r = 38, c = 2 * Math.PI * r, q = Math.max(0, Math.min(1, p));
+  return '<svg class="ring" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="Speso ' + Math.round(p * 100) + '% del budget"><circle cx="48" cy="48" r="' + r + '" fill="none" stroke="#E8ECE7" stroke-width="10"/>' + (q > 0 ? '<circle cx="48" cy="48" r="' + r + '" fill="none" stroke="' + (over ? 'var(--red)' : 'var(--green)') + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + (c * q) + ' ' + c + '" transform="rotate(-90 48 48)"/>' : '') +
+    '<text x="48" y="50" text-anchor="middle" style="font-size:18px;font-weight:650;fill:var(--ink)">' + Math.round(p * 100) + '%</text><text x="48" y="64" text-anchor="middle" style="font-size:10px;fill:var(--mute)">speso</text></svg>';
 }
 function thisMonth() {
   const ks = keys(), n = nowKey(), last = ks[ks.length - 1], se = SEASON[Number(n.split('-')[1])];
-  const hero = (title, right) => '<div class="tm-hero" style="background:' + se.bg + ';color:' + se.ink + '"><canvas class="fx" data-fx="' + se.fx + '" aria-hidden="true"></canvas><div class="hero-tag" style="margin:0">' + se.tag + '</div><div class="top" style="margin-top:2px"><h2 style="font-size:19px;font-weight:650">' + title + '</h2>' + (right || '') + '</div></div>';
+  const hero = (title, right) => '<div class="tm-hero" style="background:' + se.bg + ';color:' + se.ink + '"><canvas class="fx" data-fx="' + se.fx + '" aria-hidden="true"></canvas><div class="hero-tag" style="margin:0">' + se.tag + '</div><h2 style="font-size:19px;font-weight:650;margin-top:2px">' + title + '</h2></div>';
   if (!ks.includes(n) && n > last) return hero(label(n)) + '<div class="empty" style="padding:14px 0">Mese non ancora pianificato</div>' +
     (n === addM(last, 1) ? '<button class="btn" style="width:100%" data-act="newmonth" data-k="' + n + '">Crea da ' + mname(last) + '</button>' : '<a class="btn" style="width:100%" href="#mese-' + addM(last, 1) + '">Pianifica ' + mname(addM(last, 1)) + '</a>');
-  const k = ks.includes(n) ? n : curKey(), x = monthNums(k), st = balState(k), live = x.hasTx;
-  const mx = Math.max(x.pa, x.psp + x.c, x.a, x.sp + x.c, 1);
-  const row = (l, real, bud, col, isIn) => {
-    const over = live && (isIn ? real < bud - 1 : real > bud + 1);
-    const w = live ? Math.min(100, bud ? real / bud * 100 : 100) : bud / mx * 100;
-    return '<div><div style="display:flex;justify-content:space-between;font-size:12.5px;gap:8px"><span style="color:var(--ink2)">' + l + '</span><span class="num"><b style="color:' + (over ? 'var(--red-ink)' : 'var(--ink)') + '">' + eur(live ? real : bud) + '</b>' + (live ? '<span class="small"> / ' + eur(bud) + '</span>' : '') + '</span></div><div class="bar" style="margin-top:4px;height:6px"><div style="width:' + Math.max(1, w) + '%;background:' + (over ? 'var(--red-ink)' : col) + '"></div></div></div>';
+  const k = ks.includes(n) ? n : curKey(), x = monthNums(k), live = x.hasTx, left = x.psp - x.sp, over = left < 0;
+  const days = k === n ? lastDay(k) - new Date().getDate() + 1 : 0;
+  const main = live
+    ? '<div class="tm-main">' + ring(x.psp ? x.sp / x.psp : 1, over) + '<div><div class="small">' + (over ? 'Oltre il budget di' : 'Ti restano') + '</div><div class="big">' + colr(left, eur(Math.abs(left))) + '</div><div class="small">' + (!over && days > 0 ? eur(left / days) + ' al giorno per ' + days + (days === 1 ? ' giorno' : ' giorni') : eur(x.sp) + ' su ' + eur(x.psp)) + '</div></div></div>'
+    : '<div class="tm-main"><div><div class="small" style="display:flex;align-items:center;gap:6px">Risparmio previsto' + info('Entrate meno spese e accantonamenti. Quando importi i movimenti di ' + mname(k) + ' qui vedi quanto ti resta da spendere.') + '</div><div class="big">' + colr(x.save, eur(x.save, true)) + '</div></div></div>';
+  const line = (l, v, col) => '<div class="kv"><span><span class="dot" style="background:' + col + ';margin-right:7px"></span>' + l + '</span><b>' + v + '</b></div>';
+  return hero(label(k)) + main + '<div class="tm-rows">' + line('Entrate', eur(x.a), 'var(--green)') + line('Spese', eur(x.sp), 'var(--red)') + (x.c ? line('Accantonamenti', eur(x.c), 'var(--blue)') : '') +
+    (live ? '<div class="kv tot"><span>Risparmio finora</span><b>' + colr(x.save, eur(x.save, true)) + '</b></div>' : '') + '</div>' +
+    '<a class="btn ghost sm" style="width:100%;margin-top:auto" href="#mese-' + k + '">Apri ' + mname(k) + '</a>';
+}
+const fKicker = (k) => '<span class="sp"></span><a class="small" href="#mese-' + k + '">' + label(k) + ' ›</a>';
+function spendByDay(k) { // spesa cumulata giorno per giorno, dai movimenti
+  const m = M(k), n = lastDay(k), d = Array(n + 1).fill(0), ok = {}; let max = 0;
+  m.groups.forEach((g) => { if (g.type === 'out') g.rows.forEach((r) => { if (!r.fundId) ok[r.id] = r.name; }); });
+  const tx = m.tx.filter((t) => ok[t.r]);
+  tx.forEach((t) => { const i = String(t.data).slice(0, 7) < k ? 1 : String(t.data).slice(0, 7) > k ? n : Number(t.data.slice(8, 10)) || 1; d[i] -= t.imp; });
+  m.tx.forEach((t) => { if (String(t.data).slice(0, 7) === k) max = Math.max(max, Number(t.data.slice(8, 10))); });
+  for (let i = 1; i <= n; i++) d[i] += d[i - 1];
+  return { d, n, upto: monthEnded(k) ? n : Math.max(1, max), tx: tx.map((t) => ({ t, n: ok[t.r] })) };
+}
+function paceCard(k) {
+  let s = '<div class="sh"><h2>Ritmo di spesa</h2>' + info('Quanto avevi speso in totale, giorno per giorno. Linea grigia: il mese precedente. Tratteggio: il budget delle spese.') + fKicker(k) + '</div>';
+  if (!hasTx(M(k))) return s + '<div class="empty">Importa i movimenti della banca per vedere come spendi durante il mese<br><a href="#mese-' + k + '" style="display:inline-block;margin-top:8px;font-weight:600">Importa →</a></div>';
+  const x = monthNums(k), pk = addM(k, -1), a = spendByDay(k), b = M(pk) && hasTx(M(pk)) ? spendByDay(pk) : null, dv = x.psp - x.sp;
+  charts.push(['pace', (W, H) => paceChart(k, a, pk, b, x.psp, W, H)]);
+  s += '<div class="big" style="margin-top:4px">' + eur(x.sp) + '</div><div class="small">' + (Math.abs(dv) < 1 ? 'in linea col budget' : colr(dv, '<b>' + eur(Math.abs(dv)) + '</b>') + (dv > 0 ? ' sotto il budget' : ' sopra il budget')) + '</div><div data-chart="pace" style="height:150px;margin-top:8px"></div>';
+  const top = a.tx.filter((y) => y.t.imp < 0).sort((p, q) => p.t.imp - q.t.imp).slice(0, 3);
+  return s + '<div class="subh">Spese più grandi</div>' + top.map((y) => '<div class="li"><span class="d">' + y.t.data.slice(8, 10) + '</span><span class="n">' + esc(y.t.desc || y.n) + '<small>' + esc(y.n) + '</small></span><b>' + eur(-y.t.imp) + '</b></div>').join('');
+}
+function paceChart(k, a, pk, b, bud, W, H) {
+  const L = 4, R = 4, T = 16, B = 18, n = 31, hi = Math.max(bud, ...a.d, ...(b ? b.d : [0]), 1) * 1.06;
+  const x = (i) => L + (i - 1) * (W - L - R) / (n - 1), y = (v) => T + (H - T - B) * (1 - Math.max(0, v) / hi);
+  const path = (o) => { let p = ''; for (let i = 1; i <= o.upto; i++) p += (i > 1 ? ' L' : 'M') + x(i) + ',' + y(o.d[i]); return p; };
+  let s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Spesa cumulata di ' + label(k) + '"><line x1="0" x2="' + W + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="#E4E4DE"/>';
+  s += '<path d="' + path(a) + ' L' + x(a.upto) + ',' + (H - B) + ' L' + x(1) + ',' + (H - B) + ' Z" fill="#E5604F" fill-opacity=".09"/>';
+  if (bud > 0) s += '<line x1="0" x2="' + W + '" y1="' + y(bud) + '" y2="' + y(bud) + '" stroke="#6A736D" stroke-dasharray="4 4"/><text x="2" y="' + (y(bud) - 5) + '">budget ' + eur(bud) + '</text>';
+  if (b) s += '<path d="' + path(b) + '" fill="none" stroke="#B4BBB6" stroke-width="2"/>';
+  s += '<path d="' + path(a) + '" fill="none" stroke="#E5604F" stroke-width="2.5" stroke-linejoin="round"/><circle cx="' + x(a.upto) + '" cy="' + y(a.d[a.upto]) + '" r="4.5" fill="#E5604F" stroke="#fff" stroke-width="2"/>';
+  [1, 8, 15, 22, 29].forEach((i) => { s += '<text x="' + x(i) + '" y="' + (H - 3) + '" text-anchor="' + (i === 1 ? 'start' : 'middle') + '">' + i + '</text>'; });
+  const hw = (W - L - R) / (n - 1);
+  for (let i = 1; i <= n; i++) if (i <= a.upto || (b && i <= b.upto)) s += '<rect class="hit" x="' + (x(i) - hw / 2) + '" y="0" width="' + hw + '" height="' + (H - B) + '" data-tip="' + esc('Giorno ' + i + (i <= a.upto ? '\n' + label(k) + ' ' + eur(a.d[i]) : '') + (b && i <= b.upto ? '\n' + label(pk) + ' ' + eur(b.d[i]) : '')) + '"/>';
+  return s + '</svg>';
+}
+function catCard(k) {
+  const m = M(k), live = hasTx(m);
+  let s = '<div class="sh"><h2>Categorie</h2>' + info((live ? 'Speso rispetto al budget' : 'Budget delle spese') + ' per gruppo. Tocca un gruppo per vedere le voci.') + fKicker(k) + '</div>';
+  const gs = m.groups.filter((g) => g.type === 'out').map((g) => { const rs = g.rows.filter((r) => !r.fundId).map((r) => ({ n: r.name, b: num(r.amount), v: live ? rowReal(m, g, r) : num(r.amount) })).filter((r) => r.b || r.v).sort((a, b) => b.v - a.v); return { n: g.name, rs, b: rs.reduce((a, r) => a + r.b, 0), v: rs.reduce((a, r) => a + r.v, 0) }; }).filter((g) => g.rs.length).sort((a, b) => b.v - a.v);
+  if (!gs.length) return s + '<div class="empty">Nessuna spesa</div>';
+  const tot = gs.reduce((a, g) => a + g.v, 0), mx = Math.max(...gs.map((g) => g.v), 1);
+  const row = (o, cls, max) => {
+    const over = live && o.v > o.b + 1, w = live ? (o.b ? o.v / o.b * 100 : (o.v > 0 ? 100 : 0)) : o.v / max * 100;
+    const note = !live ? pct(o.v / (tot || 1)) : over ? (o.b ? eur(o.v - o.b) + ' oltre' : 'non previsto') : Math.abs(o.b - o.v) < 1 ? 'in linea' : (monthEnded(k) ? eur(o.b - o.v) + ' in meno' : 'restano ' + eur(o.b - o.v));
+    return '<div class="' + cls + '"><div class="ct"><span class="n">' + esc(o.n) + '</span><span><b>' + eur(o.v) + '</b>' + (live && o.b ? '<span class="small"> / ' + eur(o.b) + '</span>' : '') + '</span></div><div class="bar" style="height:6px"><div style="width:' + Math.max(0, Math.min(100, w)) + '%;background:' + (over ? 'var(--red)' : live ? 'var(--green)' : 'var(--ink2)') + '"></div></div><div class="small"' + (over ? ' style="color:var(--red-ink)"' : '') + '>' + note + '</div></div>';
   };
-  return hero(label(k), chip(st)) +
-    '<div class="small">Risparmio ' + (x.real ? 'reale' : 'previsto') + (live ? info('Barre: speso finora rispetto al budget del mese.') : '') + '</div><div class="big" style="margin-top:2px">' + colr(x.save, eur(x.save, true)) + '</div>' +
-    (x.real && Math.abs(x.save - x.psave) >= 1 ? '<div class="small">' + colr(x.save - x.psave, eur(x.save - x.psave, true)) + ' sul budget</div>' : '') +
-    '<div class="col" style="gap:9px;margin-top:12px">' + row('Entrate', x.a, x.pa, 'var(--green)', true) + row('Spese', x.sp, x.psp, 'var(--red)') + (x.c ? row('Accantonamenti', x.c, x.c, 'var(--blue)') : '') + '</div>' +
-    '<div class="kv" style="margin-top:12px;border-top:1px solid var(--line2);padding-top:10px"><span>Saldo a fine mese</span><b>' + eur(endOf(k)) + '</b></div>' +
-    '<a class="btn ghost sm" style="width:100%;margin-top:10px" href="#mese-' + k + '">Apri ' + mname(k) + '</a>';
+  return s + '<div class="cats">' + gs.map((g, i) => '<details class="cat"' + (i === 0 && g.rs.length < 6 && innerWidth > 1080 ? ' open' : '') + '><summary>' + row(g, 'cr', mx) + '</summary><div class="cin">' + g.rs.map((r) => row(r, 'cr in', g.rs[0].v || 1)).join('') + '</div></details>').join('') + '</div>';
 }
-function realOverview(ks) {
-  const R = ks.map(monthNums).filter((x) => x.real);
-  let s = '<div class="sh"><h2>Previsto vs reale</h2>' + info('Risparmio di ogni mese: barra grigia tratteggiata il budget, barra piena il reale. Il numero è la differenza. Sotto, le spese che sforano più spesso.') + '</div>';
-  if (!R.length) return s + '<div class="empty">Nessun mese con dati reali<br><a href="#mese-' + curKey() + '" style="display:inline-block;margin-top:8px;font-weight:600">Importa i movimenti →</a></div>';
-  charts.push(['pvr', (W, H) => pvrChart(R, W, H)]);
-  s += '<div data-chart="pvr" style="height:120px;margin-top:12px"></div>';
-  const T = ks.filter((k) => hasTx(M(k))), stat = {};
-  T.forEach((k) => { const m = M(k); m.groups.forEach((g) => { if (g.type !== 'out') return; g.rows.forEach((r) => { const real = rowReal(m, g, r) || 0, bud = num(r.amount), key = r.name.trim(); const o = stat[key] || (stat[key] = { n: key, over: 0, sum: 0, unp: !!r.unplanned }); const d = real - bud; o.sum += d; if (d >= 1) o.over++; }); }); });
-  const watch = Object.values(stat).filter((x) => x.over > 0).sort((a, b) => b.sum - a.sum).slice(0, 3);
-  if (T.length) {
-    s += '<div class="small" style="font-weight:600;margin-top:10px;text-transform:uppercase;letter-spacing:.05em;font-size:10.5px">Da tenere d\'occhio</div>';
-    s += watch.length ? watch.map((x) => '<div class="kv" style="padding:5px 0;border-top:1px solid var(--line2)" data-tip="' + esc(x.n + ': sopra il budget in ' + x.over + ' mesi su ' + T.length + (x.unp ? '\nNon è a budget' : '')) + '"><span>' + esc(x.n) + ' <span class="small">' + x.over + '/' + T.length + '</span></span><b style="color:var(--red-ink)">' + eur(x.sum / T.length, true) + '/mese</b></div>').join('') : '<div class="small" style="margin-top:4px">Nessuna voce sopra il budget</div>';
-  }
-  return s;
+function watchList(ks) {
+  const T = ks.filter((k) => hasTx(M(k))), st = {}; if (!T.length) return '';
+  T.forEach((k) => { const m = M(k); m.groups.forEach((g) => { if (g.type !== 'out') return; g.rows.forEach((r) => { if (r.fundId) return; const key = r.name.trim(), o = st[key] || (st[key] = { n: key, over: 0, sum: 0 }), d = (rowReal(m, g, r) || 0) - num(r.amount); o.sum += d; if (d >= 1) o.over++; }); }); });
+  const L = Object.values(st).filter((x) => x.over > 0 && x.sum >= 1).sort((a, b) => b.sum - a.sum).slice(0, 3);
+  return L.length ? '<div class="subh">Da tenere d\'occhio' + info('Le voci che superano di più il budget, in media nei ' + T.length + ' mesi con dati reali.') + '</div>' + L.map((x) => '<div class="li"><span class="n">' + esc(x.n) + '<small>sopra il budget ' + x.over + (x.over === 1 ? ' volta' : ' volte') + ' su ' + T.length + '</small></span><b style="color:var(--red-ink)">' + eur(x.sum / T.length, true) + '/mese</b></div>').join('') : '';
 }
-const stat = (l, v, s, sc, tipTxt) => '<div class="st" title="' + esc(tipTxt || '') + '"><div class="l">' + l + '</div><div class="v num">' + v + '</div><div class="s"' + (sc ? ' style="color:' + sc + ';font-weight:600"' : '') + '>' + s + '</div></div>';
 const kpi = (l, v, s, bg, fg) => '<div class="kpi" style="' + (bg ? 'background:' + bg + ';color:' + fg : '') + '"><div class="l">' + l + '</div><div class="v">' + v + '</div><div class="s">' + s + '</div></div>';
 function wealthChart(ks, W, H) {
   const pts = ks.map((k) => ({ k, v: endOf(k), real: isReal(k), proj: false }));
-  const last = ks[ks.length - 1], lm = M(last);
-  const rec = lm.groups.reduce((a, g) => a + g.rows.filter((r) => !r.once).reduce((b, r) => b + (g.type === 'in' ? 1 : -1) * num(r.amount), 0), 0);
-  const pace = rec - contrib(lm);
+  const last = ks[ks.length - 1];
+  const recs = keys().slice(-6).map((k) => M(k).groups.reduce((a, g) => a + g.rows.filter((r) => !r.once && !r.fundId).reduce((b, r) => b + (g.type === 'in' ? 1 : -1) * num(r.amount), 0), 0)).sort((a, b) => a - b);
+  const h2 = recs.length >> 1, pace = recs.length % 2 ? recs[h2] : (recs[h2 - 1] + recs[h2]) / 2; // mediana: tredicesima e mesi anomali non spostano la stima
   for (let i = 1; i <= 6; i++) pts.push({ k: addM(last, i), v: endOf(last) + pace * i, real: false, proj: true });
   const all = [{ k: addM(ks[0], -1), v: startOf(ks[0]), real: true }].concat(pts);
   const L = 48, B = 22, T = 8, R = 8;
-  let lo = Math.min(...all.map((p) => p.v)), hi = Math.max(...all.map((p) => p.v)); if (hi - lo < 200) { hi += 100; lo -= 100; } const pad = (hi - lo) * 0.1; lo -= pad; hi += pad;
+  let lo = Math.min(...all.map((p) => p.v)), hi = Math.max(...all.map((p) => p.v)); if (hi - lo < 200) { hi += 100; lo -= 100; }
+  const raw = (hi - lo) / 3, mag = Math.pow(10, Math.floor(Math.log10(raw))), stp = [1, 2, 2.5, 5, 10].map((q) => q * mag).find((q) => q >= raw), ticks = [];
+  lo = Math.floor(lo / stp) * stp; hi = Math.ceil(hi / stp) * stp; for (let v = lo; v <= hi + 1; v += stp) ticks.push(v);
   const x = (i) => L + i * (W - L - R) / (all.length - 1), y = (v) => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
   let s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Andamento del patrimonio">';
-  [0, 0.5, 1].forEach((t) => { const v = lo + (hi - lo) * t; s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (t ? '#EEEEE9' : '#E4E4DE') + '"/><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + fmtN(v) + '</text>'; });
+  ticks.forEach((v, t) => { s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (t ? '#EEEEE9' : '#E4E4DE') + '"/><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + fmtN(v) + '</text>'; });
   const nowI = all.findIndex((p) => p.k === nowKey());
   if (nowI > 0) s += '<line x1="' + x(nowI) + '" x2="' + x(nowI) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#C7CCD6" stroke-dasharray="2 3"/><text x="' + (x(nowI) + 4) + '" y="' + (T + 10) + '">oggi</text>';
   let area = 'M' + x(0) + ',' + (H - B);
@@ -469,50 +521,12 @@ function wealthChart(ks, W, H) {
     if (cert) s += '<circle cx="' + x(i) + '" cy="' + y(p.v) + '" r="8" fill="none" stroke="#0F7A48" stroke-width="2"/>';
     if (i > 0 && !p.proj) s += '<circle cx="' + x(i) + '" cy="' + y(p.v) + '" r="4" fill="' + (p.real ? '#2448C9' : '#fff') + '" stroke="' + (p.real ? '#fff' : '#8FA3E8') + '" stroke-width="2"/>';
     if (i > 0 && (i % step === 0)) s += '<text x="' + x(i) + '" y="' + (H - 5) + '" text-anchor="middle">' + short(p.k) + '</text>';
-    const tip = (i === 0 ? 'Inizio ' + label(addM(p.k, 1)) : 'Fine ' + label(p.k)) + '\n' + eur(p.v) + (i === 0 ? '' : p.proj ? ' · proiezione\n(accantonamenti considerati spesi)' : cert ? ' · verificato con la banca ✓' : p.real ? ' · reale' : ' · previsto');
+    const tip = (i === 0 ? 'Inizio ' + label(addM(p.k, 1)) : 'Fine ' + label(p.k)) + '\n' + eur(p.v) + (i === 0 ? '' : p.proj ? ' · proiezione\ncol ritmo tipico di ' + eur(pace, true) + '/mese' : cert ? ' · verificato con la banca ✓' : p.real ? ' · reale' : ' · previsto');
     s += '<rect class="hit" x="' + (x(i) - half) + '" y="' + T + '" width="' + half * 2 + '" height="' + (H - T - B) + '" data-tip="' + esc(tip) + '"/>';
   });
   const e = all[all.length - 1];
-  s += '<text x="' + (W - R) + '" y="' + (y(e.v) - 8) + '" text-anchor="end" style="font-weight:600;fill:#16318F">' + fmtN(e.v) + '</text>';
+  s += '<text x="' + (W - R) + '" y="' + (y(e.v) - 10) + '" text-anchor="end" style="font-weight:600;fill:#16318F">' + fmtN(e.v) + '</text>';
   return s + '</svg>';
-}
-function aggregate(ks, type) {
-  const byName = {}, groupOf = {}, gorder = [];
-  ks.forEach((k) => { const mm = M(k), real = hasTx(mm); mm.groups.forEach((g) => { if (g.type !== type) return; if (!gorder.includes(g.name)) gorder.push(g.name); g.rows.forEach((r) => { if (r.fundId) return; const n = r.name.trim(); byName[n] = (byName[n] || 0) + (real ? Math.max(0, rowReal(mm, g, r)) : num(r.amount)); groupOf[n] = g.name; }); }); });
-  const items = Object.keys(byName).map((n) => ({ n, v: byName[n] / ks.length, g: groupOf[n] })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
-  return { items, gorder };
-}
-function whereMoney(ks) {
-  const { items, gorder } = aggregate(ks, 'out');
-  db.funds.forEach((f) => { const v = ks.reduce((a, k) => a + num((M(k).funds || {})[f.id]), 0) / ks.length; if (v > 0) items.push({ n: f.name, v, g: 'Accantonamenti' }); });
-  items.sort((a, b) => b.v - a.v); if (items.some((x) => x.g === 'Accantonamenti')) gorder.push('Accantonamenti');
-  const tot = items.reduce((a, x) => a + x.v, 0);
-  if (!tot) return '<h2>Dove vanno i soldi</h2><div class="empty">Nessuna spesa nel periodo</div>';
-  const gcol = (g) => g === 'Accantonamenti' ? '#2448C9' : RED_RAMP[Math.min(gorder.indexOf(g), RED_RAMP.length - 1)];
-  const gt = gorder.map((g) => ({ g, v: items.filter((x) => x.g === g).reduce((a, x) => a + x.v, 0) })).filter((x) => x.v > 0);
-  const nReal = ks.filter((k) => hasTx(M(k))).length;
-  let s = '<div class="sh"><h2>Dove vanno i soldi</h2>' + info('Media mensile delle uscite per gruppo e per voce. ' + (nReal ? 'Spese reali per ' + nReal + (nReal === 1 ? ' mese' : ' mesi') + ', budget per gli altri.' : 'In base al budget: importa i movimenti per i dati reali.')) + '<span class="sp"></span><span class="small">' + eur(tot) + '/mese</span></div><div style="display:flex;gap:2px;height:12px;margin-top:12px">' +
-    gt.map((x) => '<div style="flex:' + x.v + ';background:' + gcol(x.g) + ';border-radius:3px" data-tip="' + esc(x.g + '\n' + eur(x.v) + ' · ' + pct(x.v / tot)) + '"></div>').join('') + '</div>' +
-    '<div class="legend" style="margin-top:6px">' + gt.map((x) => '<span><span class="sw" style="background:' + gcol(x.g) + '"></span>' + esc(x.g) + ' ' + pct(x.v / tot) + '</span>').join('') + '</div><div class="col" style="gap:7px;margin-top:12px">';
-  const top = items.slice(0, 5), rest = items.slice(5).reduce((a, x) => a + x.v, 0), max = items[0].v;
-  top.forEach((x) => { s += barLine(x.n, x.v, max, gcol(x.g), x.g); });
-  if (rest > 0) s += barLine('Altre ' + (items.length - 5) + ' voci', rest, max, '#C7CCD6', items.slice(5).map((x) => x.n).join(', '));
-  return s + '</div>';
-}
-const barLine = (n, v, max, col, sub) => '<div style="display:flex;align-items:center;gap:10px;font-size:13px" data-tip="' + esc(n + (sub ? ' · ' + sub : '') + '\n' + eur(v) + ' al mese') + '"><span style="width:112px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(n) + '</span><div class="bar" style="flex:1;height:8px"><div style="width:' + Math.max(2, v / max * 100) + '%;background:' + col + '"></div></div><span style="width:58px;text-align:right;font-variant-numeric:tabular-nums">' + eur(v) + '</span></div>';
-function incomeSources(ks) {
-  const { items } = aggregate(ks, 'in'); const tot = items.reduce((a, x) => a + x.v, 0);
-  let s = '<div class="sh"><h2>Da dove arrivano</h2><span class="sp"></span><span class="small">' + eur(tot) + '/mese</span></div>';
-  if (!tot) return s + '<div class="small" style="padding:10px 0">Nessuna entrata nel periodo</div>';
-  const shades = ['#0F7A48', '#3FA374', '#7CC4A0', '#0A5532'];
-  s += '<div class="col" style="gap:7px;margin-top:12px">';
-  items.slice(0, 4).forEach((x, i) => { s += barLine(x.n, x.v, items[0].v, shades[i], pct(x.v / tot)); });
-  return s + '</div>';
-}
-function fundsMini() {
-  if (!db.funds.length) return '<div class="small" style="padding-top:6px">Nessuno. <a href="#fondi">Creane uno</a> per vacanze, bollo, regali.</div>';
-  const k = keys()[keys().length - 1];
-  return '<div class="col" style="gap:10px;margin-top:8px">' + db.funds.slice(0, 3).map((f) => fundBar(f, k)).join('') + (db.funds.length > 3 ? '<a href="#fondi" class="small">+ altri ' + (db.funds.length - 3) + '</a>' : '') + '</div>';
 }
 function fundBar(f, k) {
   const s = fundSaved(f, k), t = num(f.target);
@@ -618,17 +632,17 @@ function monthPage(k) {
     return head + '</div></div></div></div><div class="card" style="text-align:center;padding:36px 18px">' + body + '</div>';
   }
   const m = M(k);
-  let h = head + '<span style="margin-left:4px">' + chip(balState(k)) + '</span></div>' +
+  let h = head + '</div>' +
     '<select class="field" aria-label="Vai al mese" data-act="gomonth">' + ks.slice().reverse().map((x) => '<option value="' + x + '"' + (x === k ? ' selected' : '') + '>' + label(x) + '</option>').join('') + '</select></div></div></div>';
-  h += diffBanner(k);
-  h += '<section class="kpis k5" id="sum">' + monthSummary(k) + '</section>';
+  h += closeBox(k);
+  h += '<section class="kpis k4" id="sum">' + monthSummary(k) + '</section>';
   h += reportCard(k);
-  h += '<div class="mgrid"><div class="col">';
+  h += '<div class="mgrid"><div class="col">' + diffBanner(k);
   m.groups.forEach((g) => { h += groupCard(k, g); });
   h += ui.addingGroup
     ? '<div class="card addbox" style="margin:0"><input class="field" style="flex:1 1 180px" id="ng-name" placeholder="Nome gruppo, es. Casa" aria-label="Nome nuovo gruppo"><select class="field" id="ng-type" aria-label="Tipo"><option value="out">Uscite</option><option value="in">Entrate</option></select><button class="btn sm" data-act="addgroup">Crea gruppo</button><button class="link" style="padding:8px" data-act="canceladdgroup">Annulla</button></div>'
     : '<button class="link" style="align-self:flex-start" data-act="startaddgroup">+ Nuovo gruppo</button>';
-  h += '</div><aside class="col">' + closeBox(k) + realCard(k) + monthFunds(k) + (k === ks[ks.length - 1] && ks.length > 1 ? '<button class="link" style="color:var(--red-ink);align-self:flex-start" data-act="delmonth" data-k="' + k + '">Elimina questo mese</button>' : '') + '</aside></div>';
+  h += '</div><aside class="col">' + realCard(k) + monthFunds(k) + (k === ks[ks.length - 1] && ks.length > 1 ? '<button class="link" style="color:var(--red-ink);align-self:flex-start" data-act="delmonth" data-k="' + k + '">Elimina questo mese</button>' : '') + '</aside></div>';
   return h;
 }
 function diffBanner(k) {
@@ -643,13 +657,12 @@ function diffBanner(k) {
   return '<div class="note">' + I.loop + '<span>Ripartito da <b>' + mname(m.from) + '</b>' + (added.length ? ' · <span style="color:var(--green-ink)">+' + added.length + '</span>' : '') + (removed.length ? ' · <span style="color:var(--red-ink)">−' + removed.length + '</span>' : '') + '</span>' + info(t) + '</div>';
 }
 function monthSummary(k) {
-  const m = M(k), x = monthNums(k), fs = fundSpend(m), st = balState(k), live = x.hasTx;
+  const m = M(k), x = monthNums(k), fs = fundSpend(m), live = x.hasTx;
   const vs = (r, b, isIn) => { const d = r - b; return Math.abs(d) < 1 ? 'in linea col budget' : colr(isIn ? d : -d, eur(d, true)) + ' sul budget'; };
   return kpiI('Entrate', eur(x.a), live ? vs(x.a, x.pa, true) : 'previste', '', 'var(--green)') +
     kpiI('Spese', eur(x.sp), live ? vs(x.sp, x.psp) : 'previste' + (fs ? ' · +' + eur(fs) + ' dai fondi' : ''), fs ? eur(fs) + ' di spese pagate con gli accantonamenti non pesano sul mese.' : '', 'var(--red)') +
     kpiI('Accantonamenti', eur(x.c), db.funds.length ? eur(fundsTotal(k)) + ' accumulati' : 'nessun fondo', 'Soldi messi da parte per spese future: contano come uscita del mese ma restano sul conto.', 'var(--blue)') +
-    kpiI('Risparmio', colr(x.save, eur(x.save, true)), x.real ? vs(x.save, x.psave, true) : (x.a ? pct(x.save / x.a) + ' delle entrate' : 'previsto'), 'Entrate − spese − accantonamenti.') +
-    kpiI('Saldo fine mese', eur(endOf(k)), chip(st) + '<span>da ' + eur(startOf(k)) + '</span>', 'Saldo del conto a fine mese, partendo dal saldo di fine mese precedente. Previsto → Reale (dai movimenti) → Verificato (confermato con la banca).');
+    kpiI('Risparmio', colr(x.save, eur(x.save, true)), x.real ? vs(x.save, x.psave, true) : (x.a ? pct(x.save / x.a) + ' delle entrate' : 'previsto'), 'Entrate − spese − accantonamenti. Gli accantonamenti però restano sul conto: per questo il saldo può crescere anche con un risparmio negativo.');
 }
 function groupCard(k, g) {
   const isIn = g.type === 'in'; const tot = g.rows.reduce((a, r) => a + num(r.amount), 0);
@@ -700,14 +713,6 @@ function certDue() { // promemoria: ogni quanti mesi controllare il saldo con la
   const since = last ? monthsBetween(last, target) : monthsBetween(ks[0], target) + 1;
   return since >= every ? { k: target, since, last } : null;
 }
-function certLine() {
-  const ks = keys(), cert = ks.filter((k) => M(k).bank != null && !legacyBank(k)), last = cert[cert.length - 1], due = certDue();
-  let s = '<div class="small" style="margin-top:4px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center">';
-  s += last ? '<span style="color:var(--green-ink);font-weight:600">✓ Ultimo saldo certificato: ' + fmtDate(bankDateOf(last)) + ' · ' + eurC(M(last).bank) + '</span>' : '<span>Nessun saldo certificato con la banca</span>';
-  const leg = ks.filter(legacyBank); if (leg.length) s += '<a href="#mese-' + leg[0] + '" style="font-weight:600;color:var(--amber-ink)">Verifica i saldi di ' + leg.map(mname).join(', ') + ' →</a>';
-  if (due) s += '<a href="#mese-' + due.k + '" style="font-weight:600">Controlla il saldo di ' + mname(due.k) + ' con la banca →</a>';
-  return s + '</div>';
-}
 
 const lastDay = (k) => new Date(Number(k.slice(0, 4)), Number(k.slice(5, 7)), 0).getDate();
 function prevCheckpoint(k) { // ultimo saldo certo prima di k: estratto conto, saldo scritto a mano, o saldo iniziale
@@ -734,15 +739,14 @@ function bankInfo(k) {
 }
 function closeBox(k) {
   const m = M(k), st = balState(k), ended = monthEnded(k), pk = addM(k, -1), G = 'var(--green-ink)';
-  let s = '<div class="card" id="saldo"><div class="sh"><h2>Saldo a fine mese</h2>' + info('Il saldo del conto a fine ' + mname(k) + '. È previsto dal budget, diventa reale quando importi i movimenti e verificato quando lo confermi con la banca. Un saldo verificato è un punto fermo: i mesi dopo ripartono da lì.') + '<span class="sp"></span>' + chip(st) + '</div>' +
-    '<div class="big" style="margin-top:6px">' + eurC(endOf(k)) + '</div><div id="close-res">' + closeRes(k) + '</div>';
+  let s = '<section class="card" id="saldo"><div class="sh"><h2>Saldo del conto</h2>' + info('Quanto c\'è sul conto a inizio e a fine ' + mname(k) + '. Il saldo finale è Previsto dal budget, diventa Reale quando importi i movimenti e Verificato quando lo confermi con la banca. Un saldo verificato è un punto fermo: i mesi dopo ripartono da lì.') + '<span class="sp"></span>' + chip(st) + '</div><div class="sgrid"><div id="close-res">' + closeRes(k) + '</div><div>';
   if (legacyBank(k)) s += '<div class="box warn"><div class="sh"><b style="font-size:13px">È il saldo della banca?</b>' + info(eurC(m.bank) + ' era stato salvato da una versione precedente dell\'app. Se non l\'hai preso dalla banca, ricalcolalo dai movimenti così segue i mesi precedenti.') + '</div><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn sm" data-act="bankyes" data-k="' + k + '">Sì, tienilo</button><button class="btn ghost sm" data-act="bankno" data-k="' + k + '">No, ricalcola</button></div></div>';
   const needPrev = hasTx(m) && m.bank == null && !(k === keys()[0] || (M(pk) && isReal(pk)) || m.realAutoExact);
   if (needPrev) s += '<div class="box"><div class="sh"><b style="font-size:13px">Saldo di fine ' + mname(pk) + '</b>' + info('Il saldo parte da un valore previsto. Scrivi il saldo reale di fine ' + mname(pk) + ', come lo vedi in banca, e diventa esatto.') + '</div><div style="display:flex;gap:6px;margin-top:6px"><input id="prevbal" class="field" style="flex:1" inputmode="decimal" placeholder="al ' + lastDay(pk) + '/' + pk.slice(5, 7) + '/' + pk.slice(0, 4) + '" aria-label="Saldo di fine ' + mname(pk) + '"><button class="btn sm" data-act="setprev" data-k="' + k + '">Usa</button></div></div>';
   // verifica con la banca
   const due = certDue() && certDue().k === k, has = m.bank != null && !legacyBank(k);
   if (has) s += '<div class="kv" style="margin-top:2px"><span style="color:' + G + '">✓ Banca al ' + fmtDate(bankDateOf(k)) + '</span><b>' + eurC(m.bank) + '</b></div>';
-  s += '<details class="fold" style="margin-top:8px;border-top:1px solid var(--line2)"' + (due ? ' open' : '') + '><summary>' + (has ? 'Modifica verifica' : 'Verifica con la banca') + (due ? ' <span class="chip chip-amber">da fare</span>' : '') + info('Scrivi il saldo che vedi in banca in un giorno qualsiasi del mese (estratto conto o app). Se non torna con i movimenti, ti aiuto a trovare la differenza.') + '</summary>' +
+  s += '<details class="fold" style="margin-top:8px;border-top:1px solid var(--line2)"' + (due || innerWidth > 1080 ? ' open' : '') + '><summary>' + (has ? 'Modifica verifica' : 'Verifica con la banca') + (due ? ' <span class="chip chip-amber">da fare</span>' : '') + info('Scrivi il saldo che vedi in banca in un giorno qualsiasi del mese (estratto conto o app). Se non torna con i movimenti, ti aiuto a trovare la differenza.') + '</summary>' +
     '<div style="display:flex;gap:6px;flex-wrap:wrap"><input id="bankdate" type="date" class="field" style="flex:1 1 130px" min="' + k + '-01" max="' + monthLast(k) + '" value="' + (m.bankDate || (ended ? monthLast(k) : new Date().toISOString().slice(0, 10))) + '" aria-label="Giorno del saldo">' +
     '<input id="bankbal" class="field" style="flex:1 1 110px" inputmode="decimal" placeholder="Saldo €" value="' + (m.bank != null ? m.bank.toFixed(2).replace('.', ',') : '') + '" aria-label="Saldo della banca"></div>' +
     '<div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm" data-act="setbank" data-k="' + k + '">' + (m.bank != null ? 'Aggiorna' : 'Salva') + '</button>' + (m.bank != null ? '<button class="btn ghost sm" data-act="delbank" data-k="' + k + '">Togli</button>' : '') + '</div></details>';
@@ -756,12 +760,17 @@ function closeBox(k) {
     if (b.allTx) s += '<button class="btn ghost sm" style="justify-content:flex-start" data-act="addrett" data-k="' + k + '" data-tip="' + esc('Rettifica di ' + eur(b.diff, true) + ' in ' + mname(k) + ', esclusa da spese ed entrate') + '">Aggiungi una rettifica</button>';
     s += '<button class="link" style="text-align:left;padding:2px 0;color:var(--ink2)" data-act="bankack" data-k="' + k + '">Lascia così</button></div></div>';
   } else if (b && hasTx(m)) s += '<div class="small" style="margin-top:8px;color:' + G + '">✓ ' + (Math.abs(b.diff) < 1 ? 'Torna con i movimenti' : 'Differenza di ' + eur(b.diff, true) + ' accettata') + '</div>';
-  return s + '</div>';
+  return s + '</div></div></section>';
 }
 function closeRes(k) {
-  const pe = predEnd(k), e = endOf(k), real = balState(k).id !== 'plan';
-  return '<div class="kv" style="margin-top:6px"><span>Inizio mese</span><b>' + eur(startOf(k)) + '</b></div>' +
-    (real ? '<div class="kv"><span>Previsto dal budget</span><b>' + eur(pe) + '</b></div><div class="kv"><span>Differenza</span><b>' + colr(e - pe, eur(e - pe, true)) + '</b></div>' : '');
+  const st = startOf(k), e = endOf(k), pe = predEnd(k), x = monthNums(k), ft = fundsTotal(k), d = e - st, pk = addM(k, -1), first = k === keys()[0];
+  const how = 'Inizio ' + eur(st) + '\n+ entrate ' + eur(x.a) + '\n− uscite dal conto ' + eur(x.a - d) + '\n= saldo ' + eur(e) + (x.c ? '\n\nI ' + eur(x.c) + ' accantonati nel mese non escono dal conto: riducono il risparmio, non il saldo.' : '');
+  let r = '<div class="flow"><div><div class="l">Inizio mese</div><div class="v">' + eur(st) + '</div><div class="s">' + (first ? '<a href="#impostazioni">saldo iniziale</a>' : M(pk) ? 'da ' + mname(pk) + ' · ' + balState(pk).t.replace('✓ ', '').toLowerCase() : '') + '</div></div>' +
+    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9AA19C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' +
+    '<div><div class="l">' + (balState(k).id === 'live' ? 'Finora' : 'Fine mese') + '</div><div class="v">' + eur(e) + '</div><div class="s">' + colr(d, '<b>' + eur(d, true) + '</b>') + info(how) + '</div></div></div>' + splitBar(e, ft);
+  if (balState(k).id === 'live') r += '<div class="kv" style="margin-top:10px"><span>Previsto a fine mese</span><b>' + eur(pe) + '</b></div>';
+  else if (balState(k).id !== 'plan') r += '<div class="kv" style="margin-top:10px"><span>Era previsto ' + eur(pe) + '</span><b>' + colr(e - pe, eur(e - pe, true)) + '</b></div>';
+  return r;
 }
 function liveMonth(k) {
   const s = document.getElementById('sum'); if (s) s.innerHTML = monthSummary(k);
@@ -1038,7 +1047,7 @@ function reportCard(k) {
   const m = M(k); if (!hasTx(m)) return '';
   const st = startOf(k), net = m.tx.reduce((a, t) => a + t.imp, 0), calc = st + net, c = contrib(m);
   const items = []; m.groups.forEach((g) => g.rows.forEach((r) => { const real = rowReal(m, g, r) || 0, bud = num(r.amount); if (!real && !bud) return; items.push({ g, r, real, bud, d: real - bud, tx: m.tx.filter((t) => t.r === r.id) }); }));
-  const incI = items.filter((x) => x.g.type === 'in'), outI = items.filter((x) => x.g.type === 'out');
+  const incI = items.filter((x) => x.g.type === 'in'), outI = items.filter((x) => x.g.type === 'out' && !x.r.fundId), fundI = items.filter((x) => x.r.fundId);
   const incP = inc(m), incR = incI.reduce((a, x) => a + x.real, 0), outP = spend(m), outR = outI.reduce((a, x) => a + x.real, 0);
   const saveP = incP - outP - c, saveR = incR - outR - c, dSave = saveR - saveP, dOut = outR - outP, dInc = incR - incP;
   const unp = outI.filter((x) => x.r.unplanned);
@@ -1088,6 +1097,7 @@ function reportCard(k) {
   if (unp.length) notes.push(['amber', 'Non previste ' + eur(unp.reduce((a, x) => a + x.real, 0)), unp.map((x) => x.r.name).join(', ') + '\nValuta se metterle a budget dal mese prossimo']);
   const rett = m.tx.filter((t) => t.kind === 'rett'); if (rett.length) notes.push(['grey', 'Rettifica ' + eur(rett.reduce((a, t) => a + t.imp, 0), true), 'Allineamento col saldo della banca:\nnon conta come spesa o entrata']);
   if (trasf.length) notes.push(['grey', trasf.length + ' trasferimenti esclusi', 'Movimenti tra conti tuoi: ' + eur(trasf.reduce((a, t) => a + t.imp, 0), true)]);
+  const fp = fundI.reduce((a, x) => a + x.real, 0); if (fp) notes.push(['blue', 'Pagate dai fondi ' + eur(fp), fundI.map((x) => x.r.name).join(', ') + '\nNon pesano sul mese: erano già accantonate']);
   if (c) notes.push(['blue', 'Accantonamenti ' + eur(c), 'Contati come uscita sia nel budget sia nel reale']);
   const quad = monthEnded(k) && m.real == null && m.bank == null ? '<span class="small">Saldo dai movimenti: <b>' + eur(calc) + '</b></span><button class="btn ghost sm" data-act="usecalc" data-k="' + k + '">Usalo come saldo reale</button>' : '';
   if (notes.length || quad) s += '<div class="repnotes">' + notes.map(([c2, t, tp]) => '<span class="chip chip-' + c2 + '" data-tip="' + esc(tp) + '">' + esc(t) + '</span>').join('') + quad + '</div>';
@@ -1202,7 +1212,6 @@ document.addEventListener('click', (e) => {
     location.hash = '#mese-' + mk; render(); return;
   }
   if (a === 'range') { ui.range = Number(t.dataset.v); render(); return; }
-  if (a === 'wtab') { ui.whereTab = t.dataset.v; render(); return; }
   if (a === 'newmonth') { const ks = keys(); newMonthFrom(ks[ks.length - 1], t.dataset.k); render(); return; }
   if (a === 'delmonth') { const kk = t.dataset.k; ask('Eliminare ' + label(kk).toLowerCase() + '?', 'Elimina', () => { delete db.months[kk]; save(); location.hash = '#mese-' + addM(kk, -1); }, true); return; }
   if (a === 'startadd') { ui.adding = t.dataset.g; ui.newOnce = false; render(); const n = document.getElementById('nr-name'); if (n) n.focus(); return; }

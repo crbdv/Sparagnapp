@@ -187,8 +187,9 @@ details.fold>summary::-webkit-details-marker{display:none}
 details.fold>summary::after{content:'›';margin-left:auto;color:var(--mute);transition:transform .15s}details.fold[open]>summary::after{transform:rotate(90deg)}
 .steps{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .stp{display:flex;align-items:center;gap:10px}.stp .n{width:20px;height:20px;border-radius:50%;background:var(--line2);color:var(--ink2);font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+#upd{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:55;box-shadow:0 8px 24px rgba(0,0,0,.25);white-space:nowrap}
 @media (max-width:1080px){.s8,.s6{grid-column:span 12}.s4{grid-column:span 6}.k5{grid-template-columns:repeat(3,minmax(0,1fr))}.sgrid{grid-template-columns:1fr;gap:0}.mgrid{grid-template-columns:1fr}.mgrid>aside{order:-1}}
-@media (max-width:700px){
+@media (max-width:700px){#upd{bottom:calc(86px + env(safe-area-inset-bottom))}input:not([type=checkbox]),select,textarea,.field,.bare,.amt{font-size:16px!important}.mini{height:28px}
   .s4{grid-column:span 12}.dash>.tm{order:-1}.flow .v{font-size:25px}.tri>div{padding:0 9px}.tri .v{font-size:17px}.tri .s{font-size:11px}.tri .l{font-size:11.5px;gap:4px}.huge{font-size:36px}.rep .cmps{display:none}.hero select{display:none}.k4,.k5{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi .v{font-size:20px}
   nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);border:0;border-top:1px solid var(--line);border-radius:0;justify-content:space-around;gap:0;padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
   nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;padding:5px 2px;border-radius:10px}
@@ -202,7 +203,7 @@ details.fold>summary::after{content:'›';margin-left:auto;color:var(--mute);tra
 <body>
 <div id="app"></div>
 <div id="tip"></div>
-<script>
+<script id="app-js">
 'use strict';
 /* ---------- storage ---------- */
 const KEY = 'budget-app-v1';
@@ -1222,13 +1223,14 @@ function temaSetting() {
   const v = getTema();
   return '<h2>Tema</h2><div class="seg wide" role="group" aria-label="Tema" style="margin:12px 0 24px;max-width:360px">' + [['auto', 'Automatico'], ['light', 'Chiaro'], ['dark', 'Scuro']].map(([x, t]) => '<button data-act="tema" data-v="' + x + '" class="' + (v === x ? 'on' : '') + '" aria-pressed="' + (v === x) + '">' + t + '</button>').join('') + '</div>';
 }
+function updSetting() { return '<div class="card"><h2>Aggiornamenti</h2><p class="sub" id="upd-msg">L\'app si aggiorna da sola quando la apri.</p><button class="btn ghost sm" style="margin-top:12px" data-act="checkupd">Cerca aggiornamenti</button></div>'; }
 function settingsPage() {
   const ks = keys();
   return '<div><div class="sh"><h1>Impostazioni</h1>' + info('I dati sono salvati solo in questo browser. Esporta un backup ogni tanto, e per spostarli su un altro dispositivo.') + '</div></div>' +
     '<div class="row" style="align-items:flex-start"><div class="card grow">' + temaSetting() + '<h2>Saldo iniziale</h2><p class="sub">Saldo del conto all\'inizio di ' + label(ks[0]).toLowerCase() + ', il primo mese.</p><input class="field amt" style="margin-top:12px;width:140px" inputmode="decimal" value="' + esc(fmtN(num(db.startBalance))) + '" data-act="startbal" aria-label="Saldo iniziale">' +
     '<h2 style="margin-top:24px">Primo mese</h2><p class="sub">Per pianificare un mese precedente a ' + label(ks[0]).toLowerCase() + '.</p><button class="btn ghost sm" style="margin-top:12px" data-act="prepend">Aggiungi ' + label(addM(ks[0], -1)).toLowerCase() + '</button>' + certSetting() + '</div>' +
     '<div class="side"><div class="card"><h2>Backup</h2><p class="sub">JSON con mesi, accantonamenti e scenari.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" data-act="export">Esporta file</button><button class="btn ghost sm" data-act="copy">Copia negli appunti</button><label class="btn ghost sm" style="display:inline-flex;align-items:center;cursor:pointer">Importa<input type="file" accept="application/json,.json" data-act="import" style="display:none"></label></div><textarea class="field" id="paste-json" placeholder="…oppure incolla qui un backup" style="width:100%;height:80px;margin-top:12px;padding:10px;resize:vertical" aria-label="Backup da incollare"></textarea><button class="btn ghost sm" style="margin-top:8px" data-act="pasteimport">Importa testo incollato</button></div>' +
-    '<div class="card"><h2>Azzera tutto</h2><p class="sub">Cancella tutti i dati da questo browser.</p><button class="btn sm" style="margin-top:12px;background:var(--red-bg);color:var(--red-ink)" data-act="reset">Azzera</button></div></div></div>';
+    updSetting() + '<div class="card"><h2>Azzera tutto</h2><p class="sub">Cancella tutti i dati da questo browser.</p><button class="btn sm" style="margin-top:12px;background:var(--red-bg);color:var(--red-ink)" data-act="reset">Azzera</button></div></div></div>';
 }
 
 /* ---------- events ---------- */
@@ -1245,6 +1247,7 @@ document.addEventListener('click', (e) => {
     seed(num(val('ob-bal')), mk);
     location.hash = '#mese-' + mk; render(); return;
   }
+  if (a === 'checkupd') { const msg = document.getElementById('upd-msg'); msg.textContent = 'Controllo…'; checkUpdate(true).then((r) => { msg.textContent = r === null ? 'Non riesco a controllare: verifica la connessione.' : r ? 'Aggiorno…' : 'Hai già l\'ultima versione.'; }); return; }
   if (a === 'tema') { setTema(t.dataset.v); render(); return; }
   if (a === 'range') { ui.range = Number(t.dataset.v); render(); return; }
   if (a === 'newmonth') { const ks = keys(); newMonthFrom(ks[ks.length - 1], t.dataset.k); render(); return; }
@@ -1441,6 +1444,31 @@ function closeImportedMonths() {
   if (changed) save();
 }
 load(); if (db) { db.funds = db.funds || []; closeImportedMonths(); } render();
+
+/* ---------- aggiornamenti: iPhone tiene in memoria la pagina vecchia, qui ci accorgiamo se online ce n'e' una nuova ---------- */
+const upd = { last: 0, found: false };
+async function checkUpdate(manual) {
+  if (!/^https?:$/.test(location.protocol) || (!manual && Date.now() - upd.last < 60000)) return null;
+  upd.last = Date.now();
+  let txt; try { const r = await fetch(location.pathname, { cache: 'no-store' }); if (!r.ok) return null; txt = await r.text(); } catch (e) { return null; }
+  if (!txt.includes('id="app-js"')) return null; // non e' la nostra pagina (rete con login, anteprima)
+  if (txt.includes(document.getElementById('app-js').textContent) && txt.includes(document.querySelector('style').textContent)) { hideUpd(); return false; }
+  upd.found = true;
+  const f = document.activeElement, busy = ui.pending || ui.adding || ui.addingGroup || document.querySelector('.modal') || (f && /^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName));
+  let tried = 0; try { tried = Number(sessionStorage.getItem('sparagnapp-agg')) || 0; } catch (e) { tried = Date.now(); }
+  if (manual || (!busy && Date.now() - tried > 600000)) applyUpdate(); else showUpd();
+  return true;
+}
+async function applyUpdate() { // prima rinfresca la copia salvata, poi ricarica: i dati nel browser non si toccano
+  try { sessionStorage.setItem('sparagnapp-agg', String(Date.now())); } catch (e) {}
+  try { await fetch(location.pathname, { cache: 'reload' }); if (location.search) await fetch(location.href.split('#')[0], { cache: 'reload' }); } catch (e) {}
+  location.reload();
+}
+function hideUpd() { const b = document.getElementById('upd'); if (b) b.remove(); }
+function showUpd() { if (document.getElementById('upd')) return; const b = document.createElement('button'); b.id = 'upd'; b.className = 'btn'; b.textContent = 'Nuova versione: tocca per aggiornare'; b.onclick = applyUpdate; document.body.appendChild(b); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+window.addEventListener('pageshow', (e) => { if (e.persisted) checkUpdate(); });
+checkUpdate();
 </script>
 </body>
 </html>

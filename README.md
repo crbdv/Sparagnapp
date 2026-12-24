@@ -26,6 +26,7 @@ Sul telefono: apri l'indirizzo e scegli *Aggiungi a schermata Home* per usarla c
 ## Come funziona
 
 - **Mesi**: ogni mese riparte dal precedente. Le voci "Ricorrente" vengono copiate, quelle "Solo questo mese" no. Il saldo di fine mese diventa quello iniziale del successivo.
+- **Aggiornamenti**: all'apertura l'app controlla se online c'è una versione più nuova e si aggiorna da sola, senza toccare i dati.
 - **Tema**: in Impostazioni scegli Automatico (segue il dispositivo), Chiaro o Scuro. La scelta vale per il dispositivo.
 - **Accantonamenti**: obiettivo + scadenza, l'app suggerisce la quota mensile. I soldi accantonati escono dal conto e contano come uscita: non fanno parte del saldo. Quando paghi la spesa, nella voce scegli "da: nome fondo".
 - **Scenari**: fino a 3 versioni del budget a confronto, con proiezione a 24 mesi. "Usa come budget di …" crea il mese successivo dallo scenario.

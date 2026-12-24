@@ -142,8 +142,7 @@ nav a svg,nav .short{display:none}
 .huge{font-size:38px;font-weight:700;letter-spacing:-.035em;line-height:1.1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
 .worth{display:flex;flex-direction:column}.worth-c{flex:1;min-height:180px;margin:10px 0}
 .seg.wide{display:flex;background:var(--line2);border:0}.seg.wide button{flex:1}.seg.wide button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(16,24,20,.14)}
-.split{margin-top:14px}.split-b{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden}
-.split-l{display:flex;justify-content:space-between;margin-top:8px;font-size:12.5px;color:var(--mute)}.split-l .l{display:flex;align-items:center;gap:6px}.split-l>div:last-child .l{justify-content:flex-end}.split-l b{font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.bankl{margin-top:14px;padding-top:9px;border-top:1px solid var(--line2)}
 .tm{display:flex;flex-direction:column}.tm-main{display:flex;align-items:center;gap:14px}.tm-main .big{margin:1px 0}.tm-rows{margin:12px 0}.tm-rows .kv{padding:5px 0;font-size:13px}.kv.tot{border-top:1px solid var(--line2);margin-top:4px;padding-top:8px!important;font-weight:600}
 .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.tri>div{padding:0 16px;border-left:1px solid var(--line2);min-width:0}.tri>div:first-child{padding-left:0;border:0}.tri>div:last-child{padding-right:0}
 .tri .l{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mute);font-weight:500}.tri .v{font-size:21px;font-weight:650;margin-top:4px;white-space:nowrap}.tri .s{font-size:12px;color:var(--mute)}
@@ -234,6 +233,10 @@ const outTot = (m) => spend(m) + contrib(m); // uscite di bilancio = spese + acc
 const planSave = (m) => inc(m) - outTot(m);
 function saveOf(k) { const m = M(k); return isClosed(k) ? m.real - startOf(k) - contrib(m) + fundSpend(m) : planSave(m); }
 function fundsTotal(k) { return db.funds.reduce((a, f) => a + fundSaved(f, k), 0); }
+// disponibile = saldo in banca meno i soldi gia' messi nei fondi: e' il saldo mostrato ovunque nell'app
+const fundsHeld = (k) => db.funds.reduce((a, f) => a + Math.max(0, fundSaved(f, k)), 0);
+const availEnd = (k) => endOf(k) - fundsHeld(k);
+const availStart = (k) => startOf(k) - fundsHeld(addM(k, -1));
 function startOf(k) { const ks = keys(); const i = ks.indexOf(k); if (i <= 0) return num(db.startBalance); const p = ks[i - 1]; return endOf(p); }
 function predEnd(k) { const m = M(k); return startOf(k) + inc(m) - out(m); }
 function endOf(k) { const m = M(k); if (m.bank != null) return bankEnd(k); if (m.closed && m.real != null) return m.real; if (m.tx && m.tx.length) return startOf(k) + m.tx.reduce((a, t) => a + t.imp, 0); return predEnd(k); }
@@ -263,9 +266,9 @@ function avg3(k, type, name) {
 }
 function currentWealth() {
   const ks = keys(); const closed = ks.filter(isReal);
-  if (closed.length) { const k = closed[closed.length - 1]; return { v: endOf(k), sub: 'reale a fine ' + mname(k), key: k }; }
+  if (closed.length) { const k = closed[closed.length - 1]; return { v: availEnd(k), sub: 'reale a fine ' + mname(k), key: k }; }
   const now = nowKey(); const past = ks.filter((k) => k <= now); const k = past.length ? past[past.length - 1] : ks[0];
-  return { v: endOf(k), sub: 'previsto a fine ' + mname(k), key: k };
+  return { v: availEnd(k), sub: 'previsto a fine ' + mname(k), key: k };
 }
 
 /* ---------- seed ---------- */
@@ -385,26 +388,24 @@ function alerts() {
 
 /* ---------- home ---------- */
 function focusKey() { const c = curKey(); if (hasTx(M(c))) return c; const t = keys().filter((k) => hasTx(M(k))); return t.length ? t[t.length - 1] : c; }
-function splitBar(tot, set) { // quanto del saldo è libero e quanto è già destinato ai fondi
-  if (set < 1) return '';
-  const free = tot - set, w = tot > 0 ? Math.max(0, Math.min(100, free / tot * 100)) : 0;
-  return '<div class="split"><div class="split-b"><div style="width:' + w + '%;background:var(--green)"></div><div style="flex:1;background:var(--blue)"></div></div>' +
-    '<div class="split-l"><div><span class="l"><span class="dot" style="background:var(--green)"></span>Disponibili</span><b>' + eur(free) + '</b></div><div style="text-align:right"><span class="l"><span class="dot" style="background:var(--blue)"></span>Accantonati</span><b>' + eur(set) + '</b></div></div></div>';
+function bankLines(k) { // riconcilia il disponibile col saldo che si vede in banca
+  const h = fundsHeld(k); if (h < 1) return '';
+  return '<div class="bankl"><div class="kv"><span><span class="dot" style="background:var(--blue);margin-right:7px"></span>Accantonati, non disponibili</span><b>' + eur(h) + '</b></div><div class="kv"><span>Totale sul conto in banca</span><b>' + eur(endOf(k)) + '</b></div></div>';
 }
 function homePage() {
   const all = keys(); const ks = ui.range ? all.slice(-ui.range) : all;
   const w = currentWealth(), N = ks.map(monthNums), fk = focusKey();
   const totInc = N.reduce((a, x) => a + x.a, 0), totSave = N.reduce((a, x) => a + x.save, 0), totOut = N.reduce((a, x) => a + x.sp + x.c, 0);
-  const avgSave = totSave / ks.length, avgOut = totOut / ks.length, delta = w.v - startOf(ks[0]);
+  const avgSave = totSave / ks.length, avgOut = totOut / ks.length, delta = w.v - availStart(ks[0]);
   const R = N.filter((x) => x.real), dev = R.reduce((a, x) => a + (x.save - x.psave), 0);
   charts.push(['wealth', (W, H) => wealthChart(ks, W, H)], ['flow', (W, H) => flowChart(ks, W, H)]);
   let h = '<h1 class="sr-only">Panoramica</h1>' + alerts() + '<div class="dash">';
   // 1. patrimonio
-  h += '<section class="card s8 worth"><div class="sh"><h2>Patrimonio</h2>' + info('Saldo del conto a fine ' + mname(w.key) + ', l\'ultimo mese con dati reali. Nel grafico: linea piena i dati reali, tratteggio il previsto e una proiezione di 6 mesi col ritmo tipico del tuo budget, cerchio verde i saldi verificati con la banca.') + '<span class="sp"></span>' + chip(balState(w.key)) + '</div>' +
+  h += '<section class="card s8 worth"><div class="sh"><h2>Saldo disponibile</h2>' + info('Quanto puoi usare a fine ' + mname(w.key) + ', l\'ultimo mese con dati reali: il saldo del conto meno gli accantonamenti. Nel grafico: linea piena i dati reali, tratteggio il previsto e una proiezione di 6 mesi col ritmo tipico del tuo budget, cerchio verde i saldi verificati con la banca.') + '<span class="sp"></span>' + chip(balState(w.key)) + '</div>' +
     '<div class="huge">' + eur(w.v) + '</div><div class="small">' + colr(delta, '<b>' + (delta >= 0 ? '▲ ' : '▼ ') + eur(Math.abs(delta)) + '</b>') + ' da inizio ' + label(ks[0]).toLowerCase() + '</div>' +
     '<div data-chart="wealth" class="worth-c"></div>' +
     '<div class="seg wide" role="group" aria-label="Periodo">' + [[6, '6 mesi'], [12, '12 mesi'], [0, 'Tutto']].map(([v, t]) => '<button data-act="range" data-v="' + v + '" class="' + (ui.range === v ? 'on' : '') + '" aria-pressed="' + (ui.range === v) + '">' + t + '</button>').join('') + '</div>' +
-    splitBar(w.v, fundsTotal(w.key)) + '</section>';
+    bankLines(w.key) + '</section>';
   // 2. mese in corso
   h += '<section class="card s4 tm">' + thisMonth() + '</section>';
   // 3. tre indicatori
@@ -412,7 +413,7 @@ function homePage() {
   h += '<section class="card s12 tri">' +
     tri('Risparmio', colr(avgSave, eur(avgSave, true)), 'al mese' + (totInc ? ' · ' + pct(totSave / totInc) : ''), 'Entrate meno spese e accantonamenti, in media al mese e in percentuale delle entrate. Dati reali dove ci sono, budget per gli altri mesi.') +
     tri('Sul budget', R.length ? colr(dev, eur(dev, true)) : '—', R.length ? 'in ' + R.length + (R.length === 1 ? ' mese' : ' mesi') : 'nessun dato', 'Quanto hai risparmiato in più (o in meno) del budget, sommando i mesi con dati reali.') +
-    tri('Autonomia', avgOut ? fmt1(w.v / avgOut) + ' mesi' : '—', 'senza entrate', 'Per quanti mesi il patrimonio coprirebbe uscite medie di ' + eur(avgOut) + ' al mese, senza entrate.') + '</section>';
+    tri('Autonomia', avgOut ? fmt1(w.v / avgOut) + ' mesi' : '—', 'senza entrate', 'Per quanti mesi il saldo disponibile coprirebbe uscite medie di ' + eur(avgOut) + ' al mese, senza entrate.') + '</section>';
   // 4. dettaglio
   h += '<section class="card s4">' + paceCard(fk) + '</section>';
   h += '<section class="card s4">' + catCard(fk) + '</section>';
@@ -494,18 +495,18 @@ function watchList(ks) {
 }
 const kpi = (l, v, s, bg, fg) => '<div class="kpi" style="' + (bg ? 'background:' + bg + ';color:' + fg : '') + '"><div class="l">' + l + '</div><div class="v">' + v + '</div><div class="s">' + s + '</div></div>';
 function wealthChart(ks, W, H) {
-  const pts = ks.map((k) => ({ k, v: endOf(k), real: isReal(k), proj: false }));
+  const pts = ks.map((k) => ({ k, v: availEnd(k), real: isReal(k), proj: false }));
   const last = ks[ks.length - 1];
-  const recs = keys().slice(-6).map((k) => M(k).groups.reduce((a, g) => a + g.rows.filter((r) => !r.once && !r.fundId).reduce((b, r) => b + (g.type === 'in' ? 1 : -1) * num(r.amount), 0), 0)).sort((a, b) => a - b);
+  const recs = keys().slice(-6).map((k) => M(k).groups.reduce((a, g) => a + g.rows.filter((r) => !r.once && !r.fundId).reduce((b, r) => b + (g.type === 'in' ? 1 : -1) * num(r.amount), 0), 0) - contrib(M(k))).sort((a, b) => a - b);
   const h2 = recs.length >> 1, pace = recs.length % 2 ? recs[h2] : (recs[h2 - 1] + recs[h2]) / 2; // mediana: tredicesima e mesi anomali non spostano la stima
-  for (let i = 1; i <= 6; i++) pts.push({ k: addM(last, i), v: endOf(last) + pace * i, real: false, proj: true });
-  const all = [{ k: addM(ks[0], -1), v: startOf(ks[0]), real: true }].concat(pts);
+  for (let i = 1; i <= 6; i++) pts.push({ k: addM(last, i), v: availEnd(last) + pace * i, real: false, proj: true });
+  const all = [{ k: addM(ks[0], -1), v: availStart(ks[0]), real: true }].concat(pts);
   const L = 48, B = 22, T = 8, R = 8;
   let lo = Math.min(...all.map((p) => p.v)), hi = Math.max(...all.map((p) => p.v)); if (hi - lo < 200) { hi += 100; lo -= 100; }
   const raw = (hi - lo) / 3, mag = Math.pow(10, Math.floor(Math.log10(raw))), stp = [1, 2, 2.5, 5, 10].map((q) => q * mag).find((q) => q >= raw), ticks = [];
   lo = Math.floor(lo / stp) * stp; hi = Math.ceil(hi / stp) * stp; for (let v = lo; v <= hi + 1; v += stp) ticks.push(v);
   const x = (i) => L + i * (W - L - R) / (all.length - 1), y = (v) => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
-  let s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Andamento del patrimonio">';
+  let s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Andamento del saldo disponibile">';
   ticks.forEach((v, t) => { s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (t ? '#EEEEE9' : '#E4E4DE') + '"/><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + fmtN(v) + '</text>'; });
   const nowI = all.findIndex((p) => p.k === nowKey());
   if (nowI > 0) s += '<line x1="' + x(nowI) + '" x2="' + x(nowI) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#C7CCD6" stroke-dasharray="2 3"/><text x="' + (x(nowI) + 4) + '" y="' + (T + 10) + '">oggi</text>';
@@ -661,8 +662,8 @@ function monthSummary(k) {
   const vs = (r, b, isIn) => { const d = r - b; return Math.abs(d) < 1 ? 'in linea col budget' : colr(isIn ? d : -d, eur(d, true)) + ' sul budget'; };
   return kpiI('Entrate', eur(x.a), live ? vs(x.a, x.pa, true) : 'previste', '', 'var(--green)') +
     kpiI('Spese', eur(x.sp), live ? vs(x.sp, x.psp) : 'previste' + (fs ? ' · +' + eur(fs) + ' dai fondi' : ''), fs ? eur(fs) + ' di spese pagate con gli accantonamenti non pesano sul mese.' : '', 'var(--red)') +
-    kpiI('Accantonamenti', eur(x.c), db.funds.length ? eur(fundsTotal(k)) + ' accumulati' : 'nessun fondo', 'Soldi messi da parte per spese future: contano come uscita del mese ma restano sul conto.', 'var(--blue)') +
-    kpiI('Risparmio', colr(x.save, eur(x.save, true)), x.real ? vs(x.save, x.psave, true) : (x.a ? pct(x.save / x.a) + ' delle entrate' : 'previsto'), 'Entrate − spese − accantonamenti. Gli accantonamenti però restano sul conto: per questo il saldo può crescere anche con un risparmio negativo.');
+    kpiI('Accantonamenti', eur(x.c), db.funds.length ? eur(fundsTotal(k)) + ' accumulati' : 'nessun fondo', 'Soldi messi da parte per spese future: contano come uscita del mese e non sono più disponibili, anche se in banca li vedi ancora.', 'var(--blue)') +
+    kpiI('Risparmio', colr(x.save, eur(x.save, true)), x.real ? vs(x.save, x.psave, true) : (x.a ? pct(x.save / x.a) + ' delle entrate' : 'previsto'), 'Entrate − spese − accantonamenti. È anche la variazione del saldo disponibile nel mese.');
 }
 function groupCard(k, g) {
   const isIn = g.type === 'in'; const tot = g.rows.reduce((a, r) => a + num(r.amount), 0);
@@ -739,14 +740,14 @@ function bankInfo(k) {
 }
 function closeBox(k) {
   const m = M(k), st = balState(k), ended = monthEnded(k), pk = addM(k, -1), G = 'var(--green-ink)';
-  let s = '<section class="card" id="saldo"><div class="sh"><h2>Saldo del conto</h2>' + info('Quanto c\'è sul conto a inizio e a fine ' + mname(k) + '. Il saldo finale è Previsto dal budget, diventa Reale quando importi i movimenti e Verificato quando lo confermi con la banca. Un saldo verificato è un punto fermo: i mesi dopo ripartono da lì.') + '<span class="sp"></span>' + chip(st) + '</div><div class="sgrid"><div id="close-res">' + closeRes(k) + '</div><div>';
+  let s = '<section class="card" id="saldo"><div class="sh"><h2>Saldo disponibile</h2>' + info('Quanto puoi usare a inizio e a fine ' + mname(k) + ': il saldo del conto meno gli accantonamenti. Il saldo finale è Previsto dal budget, diventa Reale quando importi i movimenti e Verificato quando lo confermi con la banca. Un saldo verificato è un punto fermo: i mesi dopo ripartono da lì.') + '<span class="sp"></span>' + chip(st) + '</div><div class="sgrid"><div id="close-res">' + closeRes(k) + '</div><div>';
   if (legacyBank(k)) s += '<div class="box warn"><div class="sh"><b style="font-size:13px">È il saldo della banca?</b>' + info(eurC(m.bank) + ' era stato salvato da una versione precedente dell\'app. Se non l\'hai preso dalla banca, ricalcolalo dai movimenti così segue i mesi precedenti.') + '</div><div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn sm" data-act="bankyes" data-k="' + k + '">Sì, tienilo</button><button class="btn ghost sm" data-act="bankno" data-k="' + k + '">No, ricalcola</button></div></div>';
   const needPrev = hasTx(m) && m.bank == null && !(k === keys()[0] || (M(pk) && isReal(pk)) || m.realAutoExact);
   if (needPrev) s += '<div class="box"><div class="sh"><b style="font-size:13px">Saldo di fine ' + mname(pk) + '</b>' + info('Il saldo parte da un valore previsto. Scrivi il saldo reale di fine ' + mname(pk) + ', come lo vedi in banca, e diventa esatto.') + '</div><div style="display:flex;gap:6px;margin-top:6px"><input id="prevbal" class="field" style="flex:1" inputmode="decimal" placeholder="al ' + lastDay(pk) + '/' + pk.slice(5, 7) + '/' + pk.slice(0, 4) + '" aria-label="Saldo di fine ' + mname(pk) + '"><button class="btn sm" data-act="setprev" data-k="' + k + '">Usa</button></div></div>';
   // verifica con la banca
   const due = certDue() && certDue().k === k, has = m.bank != null && !legacyBank(k);
   if (has) s += '<div class="kv" style="margin-top:2px"><span style="color:' + G + '">✓ Banca al ' + fmtDate(bankDateOf(k)) + '</span><b>' + eurC(m.bank) + '</b></div>';
-  s += '<details class="fold" style="margin-top:8px;border-top:1px solid var(--line2)"' + (due || innerWidth > 1080 ? ' open' : '') + '><summary>' + (has ? 'Modifica verifica' : 'Verifica con la banca') + (due ? ' <span class="chip chip-amber">da fare</span>' : '') + info('Scrivi il saldo che vedi in banca in un giorno qualsiasi del mese (estratto conto o app). Se non torna con i movimenti, ti aiuto a trovare la differenza.') + '</summary>' +
+  s += '<details class="fold" style="margin-top:8px;border-top:1px solid var(--line2)"' + (due || innerWidth > 1080 ? ' open' : '') + '><summary>' + (has ? 'Modifica verifica' : 'Verifica con la banca') + (due ? ' <span class="chip chip-amber">da fare</span>' : '') + info('Scrivi il saldo totale che vedi in banca, accantonamenti compresi, in un giorno qualsiasi del mese (estratto conto o app). Se non torna con i movimenti, ti aiuto a trovare la differenza.') + '</summary>' +
     '<div style="display:flex;gap:6px;flex-wrap:wrap"><input id="bankdate" type="date" class="field" style="flex:1 1 130px" min="' + k + '-01" max="' + monthLast(k) + '" value="' + (m.bankDate || (ended ? monthLast(k) : new Date().toISOString().slice(0, 10))) + '" aria-label="Giorno del saldo">' +
     '<input id="bankbal" class="field" style="flex:1 1 110px" inputmode="decimal" placeholder="Saldo €" value="' + (m.bank != null ? m.bank.toFixed(2).replace('.', ',') : '') + '" aria-label="Saldo della banca"></div>' +
     '<div style="display:flex;gap:6px;margin-top:6px"><button class="btn sm" data-act="setbank" data-k="' + k + '">' + (m.bank != null ? 'Aggiorna' : 'Salva') + '</button>' + (m.bank != null ? '<button class="btn ghost sm" data-act="delbank" data-k="' + k + '">Togli</button>' : '') + '</div></details>';
@@ -763,11 +764,11 @@ function closeBox(k) {
   return s + '</div></div></section>';
 }
 function closeRes(k) {
-  const st = startOf(k), e = endOf(k), pe = predEnd(k), x = monthNums(k), ft = fundsTotal(k), d = e - st, pk = addM(k, -1), first = k === keys()[0];
-  const how = 'Inizio ' + eur(st) + '\n+ entrate ' + eur(x.a) + '\n− uscite dal conto ' + eur(x.a - d) + '\n= saldo ' + eur(e) + (x.c ? '\n\nI ' + eur(x.c) + ' accantonati nel mese non escono dal conto: riducono il risparmio, non il saldo.' : '');
+  const st = availStart(k), e = availEnd(k), x = monthNums(k), pe = st + x.psave, d = e - st, pk = addM(k, -1), first = k === keys()[0], rest = d - (x.a - x.sp - x.c);
+  const how = 'Inizio ' + eur(st) + '\n+ entrate ' + eur(x.a) + '\n− spese ' + eur(x.sp) + (x.c ? '\n− accantonamenti ' + eur(x.c) : '') + (Math.abs(rest) >= 1 ? '\n' + (rest < 0 ? '− ' : '+ ') + 'altro (rettifiche, trasferimenti, differenze) ' + eur(Math.abs(rest)) : '') + '\n= disponibile ' + eur(e);
   let r = '<div class="flow"><div><div class="l">Inizio mese</div><div class="v">' + eur(st) + '</div><div class="s">' + (first ? '<a href="#impostazioni">saldo iniziale</a>' : M(pk) ? 'da ' + mname(pk) + ' · ' + balState(pk).t.replace('✓ ', '').toLowerCase() : '') + '</div></div>' +
     '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9AA19C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' +
-    '<div><div class="l">' + (balState(k).id === 'live' ? 'Finora' : 'Fine mese') + '</div><div class="v">' + eur(e) + '</div><div class="s">' + colr(d, '<b>' + eur(d, true) + '</b>') + info(how) + '</div></div></div>' + splitBar(e, ft);
+    '<div><div class="l">' + (balState(k).id === 'live' ? 'Finora' : 'Fine mese') + '</div><div class="v">' + eur(e) + '</div><div class="s">' + colr(d, '<b>' + eur(d, true) + '</b>') + info(how) + '</div></div></div>' + bankLines(k);
   if (balState(k).id === 'live') r += '<div class="kv" style="margin-top:10px"><span>Previsto a fine mese</span><b>' + eur(pe) + '</b></div>';
   else if (balState(k).id !== 'plan') r += '<div class="kv" style="margin-top:10px"><span>Era previsto ' + eur(pe) + '</span><b>' + colr(e - pe, eur(e - pe, true)) + '</b></div>';
   return r;
@@ -1099,7 +1100,7 @@ function reportCard(k) {
   if (trasf.length) notes.push(['grey', trasf.length + ' trasferimenti esclusi', 'Movimenti tra conti tuoi: ' + eur(trasf.reduce((a, t) => a + t.imp, 0), true)]);
   const fp = fundI.reduce((a, x) => a + x.real, 0); if (fp) notes.push(['blue', 'Pagate dai fondi ' + eur(fp), fundI.map((x) => x.r.name).join(', ') + '\nNon pesano sul mese: erano già accantonate']);
   if (c) notes.push(['blue', 'Accantonamenti ' + eur(c), 'Contati come uscita sia nel budget sia nel reale']);
-  const quad = monthEnded(k) && m.real == null && m.bank == null ? '<span class="small">Saldo dai movimenti: <b>' + eur(calc) + '</b></span><button class="btn ghost sm" data-act="usecalc" data-k="' + k + '">Usalo come saldo reale</button>' : '';
+  const quad = monthEnded(k) && m.real == null && m.bank == null ? '<span class="small">Saldo in banca dai movimenti: <b>' + eur(calc) + '</b></span><button class="btn ghost sm" data-act="usecalc" data-k="' + k + '">Usalo come saldo reale</button>' : '';
   if (notes.length || quad) s += '<div class="repnotes">' + notes.map(([c2, t, tp]) => '<span class="chip chip-' + c2 + '" data-tip="' + esc(tp) + '">' + esc(t) + '</span>').join('') + quad + '</div>';
   return s + '</section>';
 }
@@ -1145,7 +1146,7 @@ function scenPage() {
   let h = '<div class="top" style="align-items:flex-end"><div><div class="sh"><h1>Scenari</h1>' + info('Cosa succede se… Gli scenari non toccano il budget finché non ne applichi uno.') + '</div></div><div style="display:flex;gap:8px;flex-wrap:wrap">' +
     '<button class="btn ghost" data-act="scenreset">Riparti dall\'ultimo mese</button>' + (sc.cols.length < 3 ? '<button class="btn" data-act="scenadd">+ Nuovo scenario</button>' : '') + '</div></div>';
   h += '<section class="kpis" id="sc-cards" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">' + scenCards() + '</section>';
-  h += '<section class="card"><div class="top"><h2>Patrimonio nei prossimi 24 mesi</h2><div class="legend" id="sc-leg">' + sc.cols.map((c, i) => '<span><span style="width:16px;height:3px;background:' + SC_COLS[i] + ';border-radius:2px"></span>' + esc(c.name) + '</span>').join('') + '</div></div><div class="chart" data-chart="scen" style="height:220px;margin-top:12px"></div></section>';
+  h += '<section class="card"><div class="top"><h2>Saldo disponibile nei prossimi 24 mesi</h2><div class="legend" id="sc-leg">' + sc.cols.map((c, i) => '<span><span style="width:16px;height:3px;background:' + SC_COLS[i] + ';border-radius:2px"></span>' + esc(c.name) + '</span>').join('') + '</div></div><div class="chart" data-chart="scen" style="height:220px;margin-top:12px"></div></section>';
   h += '<section class="card"><div class="top"><h2>Voci a confronto</h2><span class="small" style="display:flex;align-items:center;gap:6px"><span class="sw" style="background:var(--diff-bg);border:1px solid var(--diff-bd)"></span>diverso dal primo scenario</span></div><div class="tablebox" style="margin-top:10px"><div style="min-width:' + (220 + 112 * sc.cols.length) + 'px">' +
     '<div style="display:flex;gap:8px;font-size:11px;color:var(--mute);padding:6px 0;text-transform:uppercase;letter-spacing:.04em"><span style="flex:1;min-width:150px">Voce</span>' + sc.cols.map((c) => '<span style="width:104px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(c.name) + '</span>').join('') + '<span style="width:40px"></span></div>';
   sc.rows.slice().sort((a, b) => (a.type === b.type ? 0 : a.type === 'in' ? -1 : 1)).forEach((r) => {
@@ -1163,7 +1164,7 @@ function scenCards() {
     return '<div class="kpi" style="border-top:4px solid ' + SC_COLS[i] + '"><div style="display:flex;align-items:center;gap:6px"><input class="bare gtitle" style="flex:1;font-size:20px" value="' + esc(c.name) + '" data-act="scname" data-i="' + i + '" aria-label="Nome scenario">' + (sc.cols.length > 1 ? '<button class="icon" data-act="scdel" data-i="' + i + '" aria-label="Elimina scenario">' + I.x + '</button>' : '') + '</div>' +
       '<div style="display:flex;gap:16px;margin-top:10px;font-size:13px"><div><div class="small">Entrate</div><div style="font-weight:600;color:var(--green-ink)">' + eur(x.a) + '</div></div><div><div class="small">Uscite</div><div style="font-weight:600;color:var(--red-ink)">' + eur(x.o) + '</div></div><div><div class="small">Tasso</div><div style="font-weight:600">' + (x.a ? pct(x.s / x.a) : '—') + '</div></div></div>' +
       '<div class="small" style="margin-top:12px">Risparmio al mese</div><div class="num" style="font-size:28px;font-weight:600;color:' + (x.s >= 0 ? 'var(--green-ink)' : 'var(--red-ink)') + '">' + eur(x.s, true) + '</div>' +
-      '<div style="display:flex;gap:16px;margin-top:8px;font-size:13px"><div><div class="small">Patrimonio a 12 mesi</div><div style="font-weight:600">' + eur(x.start + 12 * x.s) + '</div></div><div><div class="small">a 24 mesi</div><div style="font-weight:600">' + eur(x.start + 24 * x.s) + '</div></div></div>' +
+      '<div style="display:flex;gap:16px;margin-top:8px;font-size:13px"><div><div class="small">Disponibile a 12 mesi</div><div style="font-weight:600">' + eur(x.start + 12 * x.s) + '</div></div><div><div class="small">a 24 mesi</div><div style="font-weight:600">' + eur(x.start + 24 * x.s) + '</div></div></div>' +
       '<button class="btn ghost sm" style="width:100%;margin-top:12px" data-act="scapply" data-i="' + i + '">Usa come budget di ' + mname(target) + '</button></div>';
   }).join('');
 }
@@ -1173,7 +1174,7 @@ function scenChart(W, H) {
   let lo = Math.min(start, ...ends), hi = Math.max(start, ...ends); if (hi - lo < 200) { hi += 100; lo -= 100; } const pad = (hi - lo) * 0.1; lo -= pad; hi += pad;
   const L = 56, B = 24, T = 10, base = keys()[keys().length - 1];
   const x = (m) => L + m * (W - L - 8) / 24, y = (v) => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
-  let s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Proiezione del patrimonio per scenario">';
+  let s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Proiezione del saldo disponibile per scenario">';
   [0, 0.5, 1].forEach((t) => { const v = lo + (hi - lo) * t; s += '<line x1="' + L + '" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (t ? '#EEEEE9' : '#E4E4DE') + '"/><text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + fmtN(v) + '</text>'; });
   calc.forEach((c, i) => { s += '<line x1="' + x(0) + '" y1="' + y(start) + '" x2="' + x(24) + '" y2="' + y(start + 24 * c.s) + '" stroke="' + SC_COLS[i] + '" stroke-width="2.5" stroke-linecap="round"/><circle cx="' + x(24) + '" cy="' + y(start + 24 * c.s) + '" r="4" fill="' + SC_COLS[i] + '" stroke="#fff" stroke-width="2"/>'; });
   [0, 6, 12, 18, 24].forEach((m) => { s += '<text x="' + x(m) + '" y="' + (H - 6) + '" text-anchor="middle">' + short(addM(base, m)) + '</text>'; });

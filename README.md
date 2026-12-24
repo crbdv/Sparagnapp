@@ -3,7 +3,7 @@
 *Sparagno* in napoletano è il risparmio.
 
 
-Web app personale per il budget mensile: entrate e uscite per mese, accantonamenti, scenari "cosa succede se" e una dashboard con l'andamento del patrimonio.
+Web app personale per il budget mensile: entrate e uscite per mese, accantonamenti, scenari "cosa succede se" e una dashboard con l'andamento del saldo disponibile.
 
 Un solo `index.html`, senza build e senza dipendenze. I dati restano nel browser (localStorage): nessun server, nessun account.
 
@@ -25,8 +25,8 @@ Sul telefono: apri l'indirizzo e scegli *Aggiungi a schermata Home* per usarla c
 
 ## Come funziona
 
-- **Mesi**: ogni mese riparte dal precedente. Le voci "Ricorrente" vengono copiate, quelle "Solo questo mese" no. A fine mese inserisci il saldo reale del conto e chiudi il mese: diventa il saldo iniziale del successivo.
-- **Accantonamenti**: obiettivo + scadenza, l'app suggerisce la quota mensile. Quando paghi la spesa, nella voce scegli "da: nome fondo".
+- **Mesi**: ogni mese riparte dal precedente. Le voci "Ricorrente" vengono copiate, quelle "Solo questo mese" no. Il saldo di fine mese diventa quello iniziale del successivo.
+- **Accantonamenti**: obiettivo + scadenza, l'app suggerisce la quota mensile. I soldi accantonati contano come uscita e non fanno parte del saldo disponibile; il totale in banca resta visibile a parte. Quando paghi la spesa, nella voce scegli "da: nome fondo".
 - **Scenari**: fino a 3 versioni del budget a confronto, con proiezione a 24 mesi. "Usa come budget di …" crea il mese successivo dallo scenario.
 
 ## Movimenti reali con un assistente AI
@@ -47,6 +47,6 @@ Ogni mese ha un solo saldo, con un'etichetta che dice quanto è affidabile:
 
 - **Previsto**: calcolato dal budget.
 - **Reale** (o **In corso** se il mese non è finito): calcolato dai movimenti importati.
-- **✓ Verificato**: confermato con la banca. Nella pagina del mese, card **Saldo del conto → Verifica con la banca**, scegli il giorno e scrivi il saldo. Va bene qualsiasi giorno e qualsiasi fonte (estratto conto o app della banca), anche a mese passato.
+- **✓ Verificato**: confermato con la banca. Nella pagina del mese, card **Saldo disponibile → Verifica con la banca**, scegli il giorno e scrivi il saldo. Va bene qualsiasi giorno e qualsiasi fonte (estratto conto o app della banca), anche a mese passato.
 
 Un saldo verificato è un punto fermo: i mesi dopo ripartono da lì. Se non torna con i movimenti, Sparagnapp mostra la differenza e ti fa scegliere se correggere il saldo di partenza o aggiungere una rettifica. In **Impostazioni** scegli ogni quanto ricevere il promemoria; in Panoramica compare un avviso quando è il momento.

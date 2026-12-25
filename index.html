@@ -187,6 +187,8 @@ details.fold>summary::-webkit-details-marker{display:none}
 details.fold>summary::after{content:'›';margin-left:auto;color:var(--mute);transition:transform .15s}details.fold[open]>summary::after{transform:rotate(90deg)}
 .steps{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .stp{display:flex;align-items:center;gap:10px}.stp .n{width:20px;height:20px;border-radius:50%;background:var(--line2);color:var(--ink2);font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.sync{position:relative;margin-left:auto;width:38px;height:38px;border:0;border-radius:10px;background:transparent;color:var(--mute);display:inline-flex;align-items:center;justify-content:center}.sync:hover{background:var(--line2)}.sync i{position:absolute;right:6px;bottom:7px;width:9px;height:9px;border-radius:50%;border:2px solid var(--bg);background:var(--mute);box-sizing:content-box}
+.st-ok i{background:var(--green)!important}.st-sync i{background:var(--blue)!important;animation:sp 1s ease-in-out infinite alternate}.st-off i,.st-warn i{background:var(--amber)!important}.st-err i{background:var(--red)!important}@keyframes sp{to{opacity:.25}}@media (prefers-reduced-motion:reduce){.st-sync i{animation:none}}
 #upd{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:55;box-shadow:0 8px 24px rgba(0,0,0,.25);white-space:nowrap}
 @media (max-width:1080px){.s8,.s6{grid-column:span 12}.s4{grid-column:span 6}.k5{grid-template-columns:repeat(3,minmax(0,1fr))}.sgrid{grid-template-columns:1fr;gap:0}.mgrid{grid-template-columns:1fr}.mgrid>aside{order:-1}}
 @media (max-width:700px){#upd{bottom:calc(86px + env(safe-area-inset-bottom))}input:not([type=checkbox]),select,textarea,.field,.bare,.amt{font-size:16px!important}.mini{height:28px}
@@ -207,13 +209,14 @@ details.fold>summary::after{content:'›';margin-left:auto;color:var(--mute);tra
 'use strict';
 /* ---------- storage ---------- */
 const KEY = 'budget-app-v1';
-let db = null;
+let db = null, syncReady = false;
 const ui = { range: 6, adding: null, addingGroup: false, newOnce: false };
 function load() { try { const s = localStorage.getItem(KEY); db = s ? JSON.parse(s) : null; } catch (e) { db = null; } }
 function save() {
   // i saldi calcolati dai movimenti si aggiornano se cambia un mese precedente
   try { if (db && db.months) Object.keys(db.months).sort().forEach((k) => { const m = db.months[k]; if (m.bank != null) { m.real = Math.round(bankEnd(k) * 100) / 100; if (monthEnded(k)) m.closed = true; return; } if (m.realAuto && m.tx && m.tx.length) { const prev = addM(k, -1); m.real = Math.round((startOf(k) + txFlow(k)) * 100) / 100; m.realAutoExact = k === keys()[0] || (M(prev) ? isReal(prev) : false); } }); } catch (e) {}
   try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
+  if (syncReady) syncLater();
 }
 
 /* ---------- helpers ---------- */
@@ -319,7 +322,7 @@ function curKey() { const ks = keys(), n = nowKey(); if (ks.includes(n)) return 
 function shell(active, body) {
   const mk = db ? curKey() : '';
   const nav = [['home', '#panoramica', 'Panoramica', 'Home'], ['mese', '#mese-' + mk, 'Mesi', 'Mesi'], ['fondi', '#fondi', 'Accantonamenti', 'Fondi'], ['scenari', '#scenari', 'Scenari', 'Scenari'], ['impostazioni', '#impostazioni', 'Impostazioni', 'Opzioni']];
-  return '<div class="wrap"><header class="top"><a href="#panoramica" class="brand" aria-label="Sparagnapp, vai alla panoramica">' + BRAND + '</a><nav aria-label="Sezioni">' +
+  return '<div class="wrap"><header class="top"><a href="#panoramica" class="brand" aria-label="Sparagnapp, vai alla panoramica">' + BRAND + '</a>' + syncIcon() + '<nav aria-label="Sezioni">' +
     nav.map(([p, h, t, s]) => '<a href="' + h + '" class="' + (p === active ? 'on' : '') + '"' + (p === active ? ' aria-current="page"' : '') + '>' + NAVI[p] + '<span class="full">' + t + '</span><span class="short">' + s + '</span></a>').join('') + '</nav></header>' + body + '</div>';
 }
 let charts = [];
@@ -340,11 +343,11 @@ function render() {
 /* ---------- onboarding ---------- */
 function onboarding() {
   return '<div class="wrap"><div class="onb card"><div class="brand" style="margin-bottom:18px;font-size:28px">' + BRAND.replace('class="logo"', 'class="logo" style="width:44px;height:44px"') + '</div>' +
-    '<h1>Iniziamo</h1><p class="sub">I dati restano solo in questo browser: niente server, niente account.</p>' +
+    '<h1>Iniziamo</h1><p class="sub">I dati restano in questo browser, senza account. Se vuoi, poi li sincronizzi tra i tuoi dispositivi.</p>' +
     '<label for="ob-bal">Saldo del conto all\'inizio del primo mese</label><input id="ob-bal" class="field" style="width:100%" inputmode="decimal" placeholder="es. 7.605">' +
     '<label for="ob-month">Primo mese da pianificare</label><input id="ob-month" type="month" class="field" style="width:100%" value="' + addM(nowKey(), new Date().getDate() > 20 ? 1 : 0) + '">' +
     '<button class="btn" style="width:100%;margin-top:20px" data-act="start">Crea il budget</button>' +
-    '<div style="border-top:1px solid var(--line);margin-top:24px;padding-top:18px"><h2 style="font-size:16px">Hai già un backup?</h2><p class="sub">Il file .json esportato dalle impostazioni, o il suo testo.</p>' +
+    '<details class="fold" style="border-top:1px solid var(--line);margin-top:24px;padding-top:8px"><summary style="font-size:16px">Usi già Sparagnapp altrove?</summary>' + codeForm() + '</details><div style="border-top:1px solid var(--line);margin-top:12px;padding-top:18px"><h2 style="font-size:16px">Hai già un backup?</h2><p class="sub">Il file .json esportato dalle impostazioni, o il suo testo.</p>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><label class="btn ghost sm" style="display:inline-flex;align-items:center;cursor:pointer">Scegli file<input type="file" accept="application/json,.json" data-act="import" style="display:none"></label></div>' +
     '<textarea class="field" id="paste-json" placeholder="…oppure incolla qui il testo del backup" style="width:100%;height:70px;margin-top:10px;padding:10px;resize:vertical" aria-label="Backup da incollare"></textarea><button class="btn ghost sm" style="margin-top:8px" data-act="pasteimport">Importa testo incollato</button></div></div></div>';
 }
@@ -1226,10 +1229,10 @@ function temaSetting() {
 function updSetting() { return '<div class="card"><h2>Aggiornamenti</h2><p class="sub" id="upd-msg">L\'app si aggiorna da sola quando la apri.</p><button class="btn ghost sm" style="margin-top:12px" data-act="checkupd">Cerca aggiornamenti</button></div>'; }
 function settingsPage() {
   const ks = keys();
-  return '<div><div class="sh"><h1>Impostazioni</h1>' + info('I dati sono salvati solo in questo browser. Esporta un backup ogni tanto, e per spostarli su un altro dispositivo.') + '</div></div>' +
+  return '<div><div class="sh"><h1>Impostazioni</h1>' + info(S ? 'I dati sono salvati in questo browser e, cifrati, nel tuo repo GitHub.' : 'I dati sono salvati solo in questo browser. Esporta un backup ogni tanto, oppure sincronizza i dispositivi.') + '</div></div>' +
     '<div class="row" style="align-items:flex-start"><div class="card grow">' + temaSetting() + '<h2>Saldo iniziale</h2><p class="sub">Saldo del conto all\'inizio di ' + label(ks[0]).toLowerCase() + ', il primo mese.</p><input class="field amt" style="margin-top:12px;width:140px" inputmode="decimal" value="' + esc(fmtN(num(db.startBalance))) + '" data-act="startbal" aria-label="Saldo iniziale">' +
     '<h2 style="margin-top:24px">Primo mese</h2><p class="sub">Per pianificare un mese precedente a ' + label(ks[0]).toLowerCase() + '.</p><button class="btn ghost sm" style="margin-top:12px" data-act="prepend">Aggiungi ' + label(addM(ks[0], -1)).toLowerCase() + '</button>' + certSetting() + '</div>' +
-    '<div class="side"><div class="card"><h2>Backup</h2><p class="sub">JSON con mesi, accantonamenti e scenari.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" data-act="export">Esporta file</button><button class="btn ghost sm" data-act="copy">Copia negli appunti</button><label class="btn ghost sm" style="display:inline-flex;align-items:center;cursor:pointer">Importa<input type="file" accept="application/json,.json" data-act="import" style="display:none"></label></div><textarea class="field" id="paste-json" placeholder="…oppure incolla qui un backup" style="width:100%;height:80px;margin-top:12px;padding:10px;resize:vertical" aria-label="Backup da incollare"></textarea><button class="btn ghost sm" style="margin-top:8px" data-act="pasteimport">Importa testo incollato</button></div>' +
+    '<div class="side">' + syncSetting() + '<div class="card"><h2>Backup</h2><p class="sub">JSON con mesi, accantonamenti e scenari.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" data-act="export">Esporta file</button><button class="btn ghost sm" data-act="copy">Copia negli appunti</button><label class="btn ghost sm" style="display:inline-flex;align-items:center;cursor:pointer">Importa<input type="file" accept="application/json,.json" data-act="import" style="display:none"></label></div><textarea class="field" id="paste-json" placeholder="…oppure incolla qui un backup" style="width:100%;height:80px;margin-top:12px;padding:10px;resize:vertical" aria-label="Backup da incollare"></textarea><button class="btn ghost sm" style="margin-top:8px" data-act="pasteimport">Importa testo incollato</button></div>' +
     updSetting() + '<div class="card"><h2>Azzera tutto</h2><p class="sub">Cancella tutti i dati da questo browser.</p><button class="btn sm" style="margin-top:12px;background:var(--red-bg);color:var(--red-ink)" data-act="reset">Azzera</button></div></div></div>';
 }
 
@@ -1248,6 +1251,7 @@ document.addEventListener('click', (e) => {
     location.hash = '#mese-' + mk; render(); return;
   }
   if (a === 'checkupd') { const msg = document.getElementById('upd-msg'); msg.textContent = 'Controllo…'; checkUpdate(true).then((r) => { msg.textContent = r === null ? 'Non riesco a controllare: verifica la connessione.' : r ? 'Aggiorno…' : 'Hai già l\'ultima versione.'; }); return; }
+  if (syncAct(a, t)) return;
   if (a === 'tema') { setTema(t.dataset.v); render(); return; }
   if (a === 'range') { ui.range = Number(t.dataset.v); render(); return; }
   if (a === 'newmonth') { const ks = keys(); newMonthFrom(ks[ks.length - 1], t.dataset.k); render(); return; }
@@ -1354,7 +1358,7 @@ document.addEventListener('click', (e) => {
     const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }); const u = URL.createObjectURL(blob);
     const l = document.createElement('a'); l.href = u; l.download = 'budget-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); return;
   }
-  if (a === 'reset') { ask('Cancellare tutti i dati? Non si può annullare.', 'Cancella tutto', () => { db = null; try { localStorage.removeItem(KEY); } catch (err) {} location.hash = ''; render(); }, true); return; }
+  if (a === 'reset') { ask(S ? 'Cancellare i dati da questo dispositivo e scollegarlo? La copia nel cloud resta.' : 'Cancellare tutti i dati? Non si può annullare.', 'Cancella tutto', () => { S = null; storeS(); db = null; try { localStorage.removeItem(KEY); } catch (err) {} location.hash = ''; render(); }, true); return; }
   if (a === 'copy') { const txt = JSON.stringify(db); const done = () => { t.textContent = 'Copiato'; setTimeout(() => { t.textContent = 'Copia negli appunti'; }, 1500); }; try { navigator.clipboard.writeText(txt).then(done, () => ask('Copia non riuscita in questo browser. Usa Esporta file.', null)); } catch (err) { ask('Copia non riuscita in questo browser. Usa Esporta file.', null); } return; }
   if (a === 'pasteimport') { importText(val('paste-json').trim()); return; }
 });
@@ -1443,7 +1447,218 @@ function closeImportedMonths() {
   });
   if (changed) save();
 }
-load(); if (db) { db.funds = db.funds || []; closeImportedMonths(); } render();
+/* ---------- sincronizzazione: un solo file cifrato in un repo GitHub privato ----------
+   Il file e' la copia comune, ogni dispositivo tiene la sua e ricorda l'ultima versione condivisa (base).
+   Cifratura AES-256-GCM con chiave derivata dalla password (PBKDF2): a GitHub arriva solo testo illeggibile. */
+const SKEY = 'sparagnapp-sync', SFILE = 'sparagnapp.json', ITER = 600000;
+let S = null, sBusy = false, sAgain = false, sTimer = 0, sApplying = false, sStat = { id: 'off', t: '' };
+const loadS = () => { try { S = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) { S = null; } };
+const storeS = () => { try { if (S) localStorage.setItem(SKEY, JSON.stringify(S)); else localStorage.removeItem(SKEY); } catch (e) {} };
+const b64 = (u) => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); };
+const unb64 = (s) => Uint8Array.from(atob(String(s).replace(/\s/g, '')), (c) => c.charCodeAt(0));
+const rnd8 = (n) => crypto.getRandomValues(new Uint8Array(n));
+const sErr = (code, msg) => Object.assign(new Error(msg), { code });
+async function zip(u, way) { const st = new Blob([u]).stream().pipeThrough(way ? new DecompressionStream('gzip') : new CompressionStream('gzip')); return new Uint8Array(await new Response(st).arrayBuffer()); }
+async function deriveKey(pw, salt, iter) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.normalize('NFC')), 'PBKDF2', false, ['deriveBits']);
+  return b64(new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: unb64(salt), iterations: iter }, k, 256)));
+}
+const aesKey = (key) => crypto.subtle.importKey('raw', unb64(key), 'AES-GCM', false, ['encrypt', 'decrypt']);
+async function sealText(key, txt, aad) { const iv = rnd8(12), u = await zip(new TextEncoder().encode(txt)); const c = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode(aad) }, await aesKey(key), u); return { iv: b64(iv), data: b64(new Uint8Array(c)) }; }
+async function openText(key, o, aad) {
+  let u; try { u = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(o.iv), additionalData: new TextEncoder().encode(aad) }, await aesKey(key), unb64(o.data)); } catch (e) { throw sErr('pw', 'Password sbagliata.'); }
+  return new TextDecoder().decode(await zip(new Uint8Array(u), true));
+}
+const openEnv = async (key, env) => JSON.parse(await openText(key, env, 'sparagnapp|' + env.rev));
+async function gh(c, method, path, body, accept) {
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), 25000); let r;
+  try { r = await fetch('https://api.github.com/repos/' + c.repo + path, { method, cache: 'no-store', signal: ac.signal, headers: Object.assign({ Accept: accept || 'application/vnd.github+json', Authorization: 'Bearer ' + c.token }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined }); }
+  catch (e) { throw sErr('net', 'Non riesco a raggiungere GitHub.'); } finally { clearTimeout(to); }
+  if (r.status === 401) throw sErr('auth', 'La chiave di GitHub non è valida o è scaduta.');
+  if (r.status === 429 || (r.status === 403 && r.headers.get('x-ratelimit-remaining') === '0')) throw sErr('net', 'GitHub chiede di aspettare qualche minuto.');
+  if (r.status === 403) throw sErr('auth', 'La chiave non può scrivere: serve il permesso "Contents: Read and write".');
+  if (r.status >= 500) throw sErr('net', 'GitHub non risponde, riprovo tra poco.');
+  return r;
+}
+async function checkRepo(c) {
+  const r = await gh(c, 'GET', ''); if (!r.ok) throw sErr('auth', 'Repo non trovato, oppure la chiave non può leggerlo. Controlla di averlo selezionato in "Only select repositories".');
+  if ((await r.json()).private !== true) throw sErr('auth', 'Questo repo è pubblico: per i tuoi conti serve un repo privato.');
+}
+async function pullFile(c) {
+  const r = await gh(c, 'GET', '/contents/' + SFILE); if (r.status === 404) return null; if (!r.ok) throw sErr('net', 'Lettura non riuscita (' + r.status + ').');
+  const d = await r.json(); let txt;
+  if (d.content) txt = new TextDecoder().decode(unb64(d.content)); else txt = await (await gh(c, 'GET', '/contents/' + SFILE, null, 'application/vnd.github.raw+json')).text(); // file oltre 1 MB
+  let env; try { env = JSON.parse(txt); } catch (e) {} if (!env || env.app !== 'sparagnapp' || !env.data) throw sErr('file', 'Il file nel repo non è di Sparagnapp.');
+  return { sha: d.sha, env };
+}
+async function pushFile(c, txt, rev, sha) { // null se nel frattempo ha scritto un altro dispositivo
+  const e = await sealText(c.key, txt, 'sparagnapp|' + rev), env = { app: 'sparagnapp', v: 1, rev, at: new Date().toISOString(), iter: c.iter, salt: c.salt, iv: e.iv, data: e.data };
+  const r = await gh(c, 'PUT', '/contents/' + SFILE, Object.assign({ message: 'Aggiornamento dati ' + rev, content: b64(new TextEncoder().encode(JSON.stringify(env))) }, sha ? { sha } : {}));
+  if (r.status === 409 || r.status === 422) return null; if (r.status === 404) throw sErr('auth', 'La chiave non può scrivere in questo repo.'); if (!r.ok) throw sErr('net', 'Salvataggio non riuscito (' + r.status + ').');
+  return (await r.json()).content.sha;
+}
+
+/* unione a tre: base = ultima versione comune, l = questo dispositivo, r = cloud */
+const canon = (x) => JSON.stringify(x, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((o, q) => { o[q] = v[q]; return o; }, {}) : v));
+const same = (a, b) => a === b || (a !== undefined && b !== undefined && canon(a) === canon(b));
+const DERIVED = ['real', 'realAuto', 'realAutoExact', 'closed', 'from', 'v']; // ricalcolati dall'app: non sono scelte dell'utente
+function m3(b, l, r, pref, C, where, field) {
+  if (same(l, r)) return l; if (same(b, l)) return r; if (same(b, r)) return l;
+  if (l === undefined) return r; if (r === undefined) return l; // tolto da una parte e modificato dall'altra: non si perde nulla
+  const isO = (x) => x && typeof x === 'object';
+  if (Array.isArray(l) && Array.isArray(r) && [...l, ...r].every((x) => isO(x) && x.id)) {
+    const at = (a, id) => (Array.isArray(a) ? a.find((x) => x.id === id) : undefined), out = [];
+    l.forEach((x) => { const y = m3(at(b, x.id), x, at(r, x.id), pref, C, where.concat(x.name || x.desc || []), ''); if (y !== undefined) out.push(y); });
+    r.forEach((x, i) => { if (at(l, x.id)) return; const y = m3(at(b, x.id), undefined, x, pref, C, where, ''); if (y === undefined) return; const p = i ? out.findIndex((q) => q.id === r[i - 1].id) : -1; out.splice(p < 0 ? out.length : p + 1, 0, y); });
+    return out;
+  }
+  if (isO(l) && isO(r) && !Array.isArray(l) && !Array.isArray(r)) {
+    const o = {}, bb = isO(b) ? b : {};
+    new Set([...Object.keys(l), ...Object.keys(r)]).forEach((k) => { const y = m3(bb[k], l[k], r[k], pref, C, /^\d{4}-\d{2}$/.test(k) && isO(l[k] || r[k]) ? where.concat(label(k)) : where, k); if (y !== undefined) o[k] = y; });
+    return o;
+  }
+  if (!DERIVED.includes(field)) C.push({ where, field, l, r });
+  return pref === 'r' ? r : l;
+}
+// stessa cosa aggiunta su due dispositivi (mese creato, movimenti importati): id diversi, stesso contenuto. Si usano gli id locali.
+function alignIds(b, l, r) {
+  r = JSON.parse(JSON.stringify(r));
+  const pair = (bl, ll, rl, key) => { const map = {}, has = (a, id) => (a || []).some((x) => x.id === id), free = (ll || []).filter((x) => !has(bl, x.id) && !has(rl, x.id)); (rl || []).forEach((x) => { if (has(bl, x.id) || has(ll, x.id)) return; const i = free.findIndex((y) => key(y) === key(x)); if (i >= 0) { map[x.id] = free[i].id; x.id = free[i].id; free.splice(i, 1); } }); return map; };
+  const nm = (x) => (x.type || '') + '|' + String(x.name).trim().toLowerCase();
+  const fm = pair(b.funds, l.funds, r.funds, nm);
+  Object.keys(r.months || {}).forEach((k) => {
+    const R = r.months[k], L = (l.months || {})[k], B = (b.months || {})[k] || {};
+    if (R.funds) Object.keys(fm).forEach((id) => { if (id in R.funds) { R.funds[fm[id]] = R.funds[id]; delete R.funds[id]; } });
+    const gm = L ? pair(B.groups, L.groups, R.groups, nm) : {}; let rm = {};
+    R.groups.forEach((g) => { g.rows.forEach((x) => { if (fm[x.fundId]) x.fundId = fm[x.fundId]; }); const lg = L && L.groups.find((x) => x.id === g.id), bg = (B.groups || []).find((x) => x.id === g.id); if (lg) Object.assign(rm, pair(bg && bg.rows, lg.rows, g.rows, nm)); });
+    if (R.tx) { R.tx.forEach((t) => { if (gm[t.g]) t.g = gm[t.g]; if (rm[t.r]) t.r = rm[t.r]; }); if (L && L.tx) pair(B.tx, L.tx, R.tx, (t) => [t.data, t.imp, t.orig || t.desc].join('|')); }
+  });
+  return r;
+}
+function merge3(b, l, r, pref) { const C = []; return { db: m3(b, l, alignIds(b, l, r), pref || 'l', C, [], ''), C }; }
+
+/* ciclo di sincronizzazione */
+const userBusy = () => { const f = document.activeElement; return !!(pDown || ui.pending || ui.adding || ui.addingGroup || document.querySelector('.modal') || (f && /^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName) && f.type !== 'checkbox')); };
+function setStat(id, t) {
+  sStat = { id, t }; const i = document.getElementById('sync-i'), m = document.getElementById('sync-msg');
+  if (i) { i.className = 'sync st-' + id; i.dataset.tip = t; i.setAttribute('aria-label', t); } if (m) m.textContent = t;
+}
+const hhmm = (d) => d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+const statOk = () => setStat('ok', 'Sincronizzato alle ' + hhmm(new Date()));
+function syncLater(ms) { if (!S || sApplying) return; clearTimeout(sTimer); if (sStat.id === 'ok') setStat('sync', 'Modifiche da salvare nel cloud'); sTimer = setTimeout(sync, ms || 3000); }
+function applyDb(x) { sApplying = true; try { db = x; db.funds = db.funds || []; save(); render(); } finally { sApplying = false; } }
+async function sync() {
+  if (!S) return; if (sBusy) { sAgain = true; return; }
+  clearTimeout(sTimer); sBusy = true; sAgain = false; const me = S; setStat('sync', 'Sincronizzo…');
+  try {
+    for (let n = 0; n < 5; n++) {
+      const rem = await pullFile(me); if (S !== me) return;
+      if (!rem && me.sha) { await checkRepo(me); me.sha = null; } // file cancellato dal repo: si ricrea
+      if (rem && rem.sha !== me.sha) {
+        if (rem.env.rev < me.rev && Date.now() - (me.putAt || 0) < 120000) { statOk(); syncLater(20000); return; } // GitHub risponde ancora con la versione prima della nostra
+        const rdb = await openEnv(me.key, rem.env); if (S !== me) return;
+        if (userBusy()) { setStat('sync', 'Ci sono novità: le applico appena finisci di scrivere'); clearTimeout(sTimer); sTimer = setTimeout(sync, 5000); return; }
+        const loc = JSON.stringify(db), took = () => { me.sha = rem.sha; me.rev = rem.env.rev; };
+        if (!db || loc === me.base) { applyDb(rdb); took(); me.base = JSON.stringify(db); storeS(); }
+        else {
+          const b = me.base ? JSON.parse(me.base) : null, r = b && merge3(b, db, rdb);
+          if (!r) { chooseBudget(rdb, rem, me); return; }
+          if (r.C.length) { chooseSides(r.C, (side) => { applyDb(merge3(b, db, rdb, side).db); took(); me.base = JSON.stringify(rdb); storeS(); sync(); }); setStat('warn', 'Scegli quale versione tenere'); return; }
+          applyDb(r.db); took(); me.base = JSON.stringify(rdb); storeS();
+        }
+      }
+      if (!db) { statOk(); return; }
+      const txt = JSON.stringify(db); if (me.sha && txt === me.base) { statOk(); return; }
+      const sha = await pushFile(me, txt, me.rev + 1, me.sha); if (S !== me) return; if (!sha) continue; // un altro dispositivo e' arrivato prima: si rilegge e si unisce
+      me.sha = sha; me.rev++; me.base = txt; me.putAt = Date.now(); storeS(); if (JSON.stringify(db) !== txt) sAgain = true; statOk(); return;
+    }
+    setStat('sync', 'Un altro dispositivo sta salvando, riprovo'); sAgain = true;
+  } catch (e) { if (S !== me) return;
+    if (e.code === 'net') { setStat('off', (navigator.onLine === false ? 'Sei offline' : e.message.replace(/\.$/, '')) + ': le modifiche restano qui e partono appena possibile'); clearTimeout(sTimer); sTimer = setTimeout(sync, 60000); }
+    else { setStat('err', e.code === 'pw' ? 'La password del cloud è cambiata: scollega e ricollega questo dispositivo.' : e.code ? e.message : 'Errore imprevisto: ' + e.message); const w = document.getElementById('sync-fix'); if (w && e.code === 'auth') w.hidden = false; }
+  } finally { sBusy = false; if (sAgain && S === me) { sAgain = false; clearTimeout(sTimer); sTimer = setTimeout(sync, 2000); } }
+}
+function choose(title, body, btns) {
+  const el = document.createElement('div'); el.className = 'modal';
+  el.innerHTML = '<div class="card" role="dialog" aria-modal="true" style="max-width:420px;width:100%;max-height:85vh;overflow:auto"><h2 style="font-size:16px">' + esc(title) + '</h2>' + body + '<div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">' + btns.map((b, i) => '<button class="btn' + (i ? ' ghost' : '') + '" data-c="' + i + '">' + esc(b[0]) + '</button>').join('') + '</div></div>';
+  document.body.appendChild(el); el.addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (!b) return; el.remove(); btns[Number(b.dataset.c)][1](); }); el.querySelector('[data-c]').focus();
+}
+function chooseSides(C, fn) {
+  const FN = { amount: '', name: 'nome', once: 'ricorrenza', fundId: 'pagata da', target: 'obiettivo', deadline: 'scadenza', initial: 'già da parte', bank: 'saldo in banca', bankDate: 'data del saldo', startBalance: 'Saldo iniziale', cols: 'Scenari', rows: 'Scenari', certEvery: 'controllo del saldo' };
+  const sh = (v) => (v == null || v === '' ? 'vuoto' : typeof v === 'boolean' ? (v ? 'sì' : 'no') : typeof v === 'object' ? '…' : String(v)), L = C.slice(0, 6);
+  choose('Modifiche diverse sulla stessa voce', '<p class="sub">Tutto il resto è già stato unito. Quale versione tieni per queste?</p><div style="margin-top:10px">' + L.map((c) => '<div class="li"><span class="n" style="white-space:normal">' + esc(c.where.concat(FN[c.field] === undefined ? [] : FN[c.field] || []).join(' · ') || 'Impostazioni') + '<small>Qui: ' + esc(sh(c.l)) + ' · Altro dispositivo: ' + esc(sh(c.r)) + '</small></span></div>').join('') + (C.length > L.length ? '<div class="small" style="margin-top:6px">e altre ' + (C.length - L.length) + '</div>' : '') + '</div>',
+    [['Tieni questo dispositivo', () => fn('l')], ['Tieni l\'altro dispositivo', () => fn('r')]]);
+}
+const sumDb = (d) => { const k = Object.keys(d.months || {}).sort(); return k.length ? k.length + (k.length === 1 ? ' mese' : ' mesi') + ', fino a ' + label(k[k.length - 1]).toLowerCase() : 'vuoto'; };
+function chooseBudget(rdb, rem, c, cancel) {
+  choose('Nel cloud c\'è già un budget', '<div style="margin-top:10px"><div class="kv"><span>Cloud</span><b>' + esc(sumDb(rdb)) + '</b></div><div class="kv"><span>Salvato il</span><b>' + esc(new Date(rem.env.at).toLocaleString('it-IT', { dateStyle: 'short', timeStyle: 'short' })) + '</b></div><div class="kv"><span>Questo dispositivo</span><b>' + esc(sumDb(db)) + '</b></div></div><p class="sub">Una delle due versioni sostituisce l\'altra.</p>',
+    [['Usa quello del cloud', () => { S = c; applyDb(rdb); c.sha = rem.sha; c.rev = rem.env.rev; c.base = JSON.stringify(db); storeS(); statOk(); render(); }],
+      ['Sostituisci il cloud con questo', () => { S = c; c.sha = rem.sha; c.rev = rem.env.rev; c.base = JSON.stringify(rdb); storeS(); render(); sync(); }],
+      ['Annulla', () => { if (cancel) cancel(); else { S = null; storeS(); setStat('off', ''); render(); } }]]);
+}
+
+/* collegamento */
+const fval = (id) => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+const myRepo = () => { const m = location.hostname.match(/^([\w-]+)\.github\.io$/); return m ? m[1] + '/sparagnapp-dati' : ''; };
+async function connectCloud(btn, viaCode) {
+  const msg = document.getElementById(viaCode ? 'sc-cmsg' : 'sc-msg'), say = (t, bad) => { msg.textContent = t; msg.style.color = bad ? 'var(--red-ink)' : ''; };
+  const pw = document.getElementById(viaCode ? 'sc-cpw' : 'sc-pw').value; btn.disabled = true;
+  try {
+    if (!window.crypto || !crypto.subtle || !window.CompressionStream) throw sErr('x', 'Questo browser è troppo vecchio per la cifratura: aggiornalo.');
+    let repo, token;
+    if (viaCode) {
+      let o; try { const t = fval('sc-code').replace(/\s/g, ''); if (!t.startsWith('SPG1.')) throw 0; o = JSON.parse(new TextDecoder().decode(unb64(t.slice(5)))); } catch (e) { throw sErr('x', 'Codice non valido: copialo di nuovo, tutto intero.'); }
+      if (!pw) throw sErr('x', 'Scrivi la password del cloud.'); say('Apro il codice…'); repo = o.r; token = await openText(await deriveKey(pw, o.s, o.n), o, 'collega|' + o.r);
+    } else { repo = fval('sc-repo').replace(/^https?:\/\/github\.com\//, '').replace(/(\.git)?\/?$/, ''); token = fval('sc-token'); if (!token) throw sErr('x', 'Incolla la chiave di GitHub.'); if (pw.length < 10) throw sErr('x', 'La password deve avere almeno 10 caratteri.'); }
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw sErr('x', 'Scrivi il repo come nome/repo.');
+    const c = { repo, token, iter: ITER, sha: null, rev: 0, base: null }; say('Controllo il repo…'); await checkRepo(c);
+    const rem = await pullFile(c);
+    if (!rem) {
+      const p2 = document.getElementById('sc-pw2'); if (viaCode) throw sErr('x', 'Nel repo non c\'è ancora il file dei dati: collega prima l\'altro dispositivo.');
+      if (p2.parentElement.hidden) { p2.parentElement.hidden = false; p2.focus(); say('Primo collegamento: ripeti la password e tocca di nuovo Collega.'); return; }
+      if (p2.value !== pw) throw sErr('x', 'Le due password non coincidono.');
+      say('Cifro i dati…'); c.salt = b64(rnd8(16)); c.key = await deriveKey(pw, c.salt, c.iter); S = c; storeS(); document.activeElement.blur(); render(); sync(); return;
+    }
+    say('Apro i dati…'); c.salt = rem.env.salt; c.iter = rem.env.iter; c.key = await deriveKey(pw, c.salt, c.iter); const rdb = await openEnv(c.key, rem.env); document.activeElement.blur();
+    if (!db || same(db, rdb)) { S = c; applyDb(rdb); c.sha = rem.sha; c.rev = rem.env.rev; c.base = JSON.stringify(db); storeS(); statOk(); render(); }
+    else chooseBudget(rdb, rem, c, () => { say(''); });
+  } catch (e) { say(e.code === 'net' ? e.message + ' Se stai usando l\'anteprima, collega l\'app dal suo sito.' : e.code ? e.message : 'Errore: ' + e.message, true); }
+  finally { btn.disabled = false; }
+}
+async function linkCode() { const o = await sealText(S.key, S.token, 'collega|' + S.repo); return 'SPG1.' + b64(new TextEncoder().encode(JSON.stringify({ r: S.repo, s: S.salt, n: S.iter, iv: o.iv, data: o.data }))); }
+const fld = (id, l, ph, type, extra) => '<div' + (extra || '') + '><label class="small" for="' + id + '" style="display:block;margin:10px 0 4px">' + l + '</label><input id="' + id + '" class="field" style="width:100%" type="' + (type || 'text') + '" placeholder="' + ph + '" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></div>';
+const codeForm = () => '<label class="small" for="sc-code" style="display:block;margin:4px 0">Codice copiato dall\'altro dispositivo</label><textarea id="sc-code" class="field" style="width:100%;height:64px;padding:10px;resize:vertical" placeholder="SPG1.…" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>' + fld('sc-cpw', 'Password del cloud', '', 'password') + '<button class="btn sm" style="margin-top:12px" data-act="synccode">Collega</button><p class="sub" id="sc-cmsg" role="status"></p>';
+function syncSetting() {
+  const head = (x) => '<div class="card" id="sync-card"><div class="sh"><h2>Sincronizza i dispositivi</h2>' + info('I dati stanno in un solo file cifrato, in un repo privato del tuo account GitHub. Ogni dispositivo collegato lo legge quando apri l\'app e lo aggiorna dopo ogni modifica. Senza password il file è illeggibile, anche per GitHub: se la perdi non si recupera, ma i dati restano sui dispositivi già collegati.') + '</div>' + x + '</div>';
+  if (S) return head('<p class="sub" id="sync-msg" role="status">' + esc(sStat.t || 'Collegato') + '</p><p class="small" style="margin:4px 0 0">File in <a href="https://github.com/' + esc(S.repo) + '" target="_blank" rel="noopener">' + esc(S.repo) + '</a></p>' +
+    '<div id="sync-fix"' + (sStat.id === 'err' ? '' : ' hidden') + '>' + fld('sc-newtok', 'Nuova chiave di GitHub', 'github_pat_…', 'password') + '<button class="btn sm" style="margin-top:8px" data-act="synctoken">Aggiorna chiave</button></div>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" data-act="syncnow">Sincronizza ora</button><button class="btn ghost sm" data-act="syncshare">Copia codice per un altro dispositivo</button></div><button class="link" style="color:var(--red-ink);padding-bottom:0" data-act="syncoff">Scollega questo dispositivo</button>');
+  const own = myRepo().split('/')[0], tk = 'https://github.com/settings/personal-access-tokens/new?name=Sparagnapp&description=Dati+cifrati+di+Sparagnapp&contents=write&expires_in=366' + (own ? '&target_name=' + own : '');
+  return head('<details class="fold"><summary>Primo dispositivo</summary><div class="steps" style="margin-top:4px"><div class="stp"><span class="n">1</span><a class="btn ghost sm" target="_blank" rel="noopener" href="https://github.com/new?name=sparagnapp-dati&visibility=private' + (own ? '&owner=' + own : '') + '">Crea il repo privato</a></div><div class="stp"><span class="n">2</span><a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(tk) + '">Crea la chiave</a>' + info('Nella pagina di GitHub scegli "Only select repositories" e seleziona sparagnapp-dati, poi premi "Generate token" e copia la chiave. Vale un anno: prima della scadenza GitHub ti avvisa.') + '</div><div class="stp"><span class="n">3</span><b style="font-size:13px">Collega</b></div></div>' +
+    fld('sc-repo', 'Repo', 'nome/sparagnapp-dati').replace('<input ', '<input value="' + esc(myRepo()) + '" ') + fld('sc-token', 'Chiave di GitHub', 'github_pat_…', 'password') + fld('sc-pw', 'Password del cloud (almeno 10 caratteri)', '', 'password') + fld('sc-pw2', 'Ripeti la password', '', 'password', ' hidden') +
+    '<button class="btn sm" style="margin-top:12px" data-act="syncon">Collega</button><p class="sub" id="sc-msg" role="status"></p></details><details class="fold" style="border-top:1px solid var(--line2)"><summary>Ho già un dispositivo collegato</summary>' + codeForm() + '</details>');
+}
+const syncIcon = () => (S ? '<button id="sync-i" class="sync st-' + sStat.id + '" data-act="syncnow" data-tip="' + esc(sStat.t) + '" aria-label="' + esc(sStat.t || 'Sincronizzazione') + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 11a3.8 3.8 0 0 1-.5 7.5z"/></svg><i></i></button>' : '');
+function syncAct(a, t) {
+  if (a === 'syncon') { connectCloud(t); return true; } if (a === 'synccode') { connectCloud(t, true); return true; }
+  if (a === 'syncnow') { if (sStat.id === 'err' && t.id === 'sync-i') location.hash = '#impostazioni'; sync(); return true; }
+  if (a === 'synctoken') { const v = fval('sc-newtok'); if (!v) return true; S.token = v; storeS(); document.activeElement.blur(); setStat('sync', 'Provo la nuova chiave…'); render(); sync(); return true; }
+  if (a === 'syncoff') { ask('Scollegare questo dispositivo? I dati restano sia qui sia nel cloud, ma non si aggiornano più tra loro.', 'Scollega', () => { S = null; storeS(); clearTimeout(sTimer); setStat('off', ''); render(); }); return true; }
+  if (a === 'syncshare') { const old = t.textContent; // Safari accetta la copia solo se parte subito dal tocco
+    const p = linkCode(), show = () => p.then((c) => choose('Codice per un altro dispositivo', '<textarea class="field" readonly style="width:100%;height:110px;padding:10px;margin-top:10px">' + esc(c) + '</textarea>', [['Chiudi', () => {}]]));
+    const ok = () => ask('Codice copiato. Sull\'altro dispositivo apri Opzioni → Sincronizza i dispositivi → Ho già un dispositivo collegato, incollalo e scrivi la password del cloud. Senza password il codice non serve a nulla.', null);
+    try { (window.ClipboardItem ? navigator.clipboard.write([new ClipboardItem({ 'text/plain': p.then((c) => new Blob([c], { type: 'text/plain' })) })]) : p.then((c) => navigator.clipboard.writeText(c))).then(ok, show); } catch (e) { show(); } return true; }
+  return false;
+}
+document.addEventListener('visibilitychange', () => { if (S) { if (document.hidden) { if (db && JSON.stringify(db) !== S.base) sync(); } else sync(); } });
+window.addEventListener('online', () => { if (S) sync(); });
+setInterval(() => { if (S && !document.hidden && sStat.id !== 'err') sync(); }, 60000);
+window.addEventListener('storage', (e) => { // un'altra scheda sullo stesso browser ha salvato
+  if (e.key !== KEY && e.key !== SKEY && e.key !== null) return; if (e.key !== KEY) loadS(); if (e.key !== SKEY) load(); if (!userBusy()) render();
+});
+loadS(); syncReady = true;
+
+load(); if (db) { db.funds = db.funds || []; closeImportedMonths(); } render(); if (S) sync();
 
 /* ---------- aggiornamenti: iPhone tiene in memoria la pagina vecchia, qui ci accorgiamo se online ce n'e' una nuova ---------- */
 const upd = { last: 0, found: false };

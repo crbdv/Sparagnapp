@@ -18,7 +18,7 @@ Sul telefono: apri l'indirizzo e scegli *Aggiungi a schermata Home* per usarla c
 
 ## Dati e privacy
 
-- I dati sono salvati solo nel browser in cui usi l'app. Telefono e PC hanno dati separati.
+- I dati sono salvati nel browser in cui usi l'app. Telefono e PC restano separati, a meno di attivare la sincronizzazione (vedi sotto o Impostazioni).
 - Per spostarli o metterli al sicuro: *Impostazioni → Esporta file* (o *Copia negli appunti*), poi *Importa* sull'altro dispositivo.
 - **Non caricare i backup `.json` nel repository**: con GitHub Pages il repository è pubblico. Il `.gitignore` li esclude se usi git.
 - Svuotare i dati del browser cancella anche il budget: esporta un backup ogni tanto.
@@ -27,6 +27,12 @@ Sul telefono: apri l'indirizzo e scegli *Aggiungi a schermata Home* per usarla c
 
 - **Mesi**: ogni mese riparte dal precedente. Le voci "Ricorrente" vengono copiate, quelle "Solo questo mese" no. Il saldo di fine mese diventa quello iniziale del successivo.
 - **Aggiornamenti**: all'apertura l'app controlla se online c'è una versione più nuova e si aggiorna da sola, senza toccare i dati.
+- **Sincronizzazione** (facoltativa): i dati stanno in un solo file, `sparagnapp.json`, in un tuo repo GitHub **privato**. Il file è cifrato con la tua password (AES-256-GCM, chiave PBKDF2-SHA256) prima di uscire dal dispositivo.
+  1. In Impostazioni → Sincronizza i dispositivi crea il repo privato e una chiave *fine-grained* limitata a quel repo, con *Contents: Read and write*.
+  2. Incolla la chiave, scegli una password e tocca Collega.
+  3. Sugli altri dispositivi incolla il codice copiato dal primo e scrivi la password.
+
+  Le modifiche fatte su dispositivi diversi vengono unite; se riguardano la stessa voce, l'app chiede quale tenere. La chiave resta nel browser di ogni dispositivo e non finisce nei backup. Non mettere mai i dati in questo repo, che è pubblico.
 - **Tema**: in Impostazioni scegli Automatico (segue il dispositivo), Chiaro o Scuro. La scelta vale per il dispositivo.
 - **Accantonamenti**: obiettivo + scadenza, l'app suggerisce la quota mensile. I soldi accantonati escono dal conto e contano come uscita: non fanno parte del saldo. Quando paghi la spesa, nella voce scegli "da: nome fondo".
 - **Scenari**: fino a 3 versioni del budget a confronto, con proiezione a 24 mesi. "Usa come budget di …" crea il mese successivo dallo scenario.

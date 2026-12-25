@@ -145,7 +145,7 @@ details.dv summary:hover{background:var(--line2)}
 #tip{position:fixed;z-index:70;pointer-events:none;background:var(--tip);color:#fff;font-size:12px;line-height:1.45;padding:8px 10px;border-radius:8px;white-space:pre;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 #tip.wide{white-space:pre-line;max-width:280px}
 .hit{fill:transparent;cursor:crosshair}.hit:hover{fill:var(--hover)}
-.onb{max-width:500px;margin:6vh auto 0}
+.onb{width:100%;max-width:500px;margin:6vh auto 0}
 .onb label{display:block;font-size:12.5px;color:var(--mute);margin:14px 0 6px}
 .dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
 .s12{grid-column:span 12}.s8{grid-column:span 8}.s6{grid-column:span 6}.s4{grid-column:span 4}
@@ -189,6 +189,8 @@ details.fold>summary::after{content:'›';margin-left:auto;color:var(--mute);tra
 .stp{display:flex;align-items:center;gap:10px}.stp .n{width:20px;height:20px;border-radius:50%;background:var(--line2);color:var(--ink2);font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 .sync{position:relative;margin-left:auto;width:38px;height:38px;border:0;border-radius:10px;background:transparent;color:var(--mute);display:inline-flex;align-items:center;justify-content:center}.sync:hover{background:var(--line2)}.sync i{position:absolute;right:6px;bottom:7px;width:9px;height:9px;border-radius:50%;border:2px solid var(--bg);background:var(--mute);box-sizing:content-box}
 .st-ok i{background:var(--green)!important}.st-sync i{background:var(--blue)!important;animation:sp 1s ease-in-out infinite alternate}.st-off i,.st-warn i{background:var(--amber)!important}.st-err i{background:var(--red)!important}@keyframes sp{to{opacity:.25}}@media (prefers-reduced-motion:reduce){.st-sync i{animation:none}}
+.obc{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;border:1px solid var(--field);border-radius:14px;background:var(--card)}.obc:hover{background:var(--line2)}.obc b{display:block;font-size:16px;font-weight:600}.obc small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.obc .oi{width:44px;height:44px;border-radius:12px;background:var(--green-bg);color:var(--green-ink);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.obf{margin-top:14px}.obf details{border-top:1px solid var(--line2);padding:4px 0}.obf details[open]{padding-bottom:14px}.onb .obf label{margin-top:0;margin-bottom:0}.onb .obf .info{vertical-align:-4px;margin-left:5px}
 #upd{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:55;box-shadow:0 8px 24px rgba(0,0,0,.25);white-space:nowrap}
 @media (max-width:1080px){.s8,.s6{grid-column:span 12}.s4{grid-column:span 6}.k5{grid-template-columns:repeat(3,minmax(0,1fr))}.sgrid{grid-template-columns:1fr;gap:0}.mgrid{grid-template-columns:1fr}.mgrid>aside{order:-1}}
 @media (max-width:700px){#upd{bottom:calc(86px + env(safe-area-inset-bottom))}input:not([type=checkbox]),select,textarea,.field,.bare,.amt{font-size:16px!important}.mini{height:28px}
@@ -341,15 +343,23 @@ function render() {
 }
 
 /* ---------- onboarding ---------- */
+const obIcon = (d) => '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
 function onboarding() {
-  return '<div class="wrap"><div class="onb card"><div class="brand" style="margin-bottom:18px;font-size:28px">' + BRAND.replace('class="logo"', 'class="logo" style="width:44px;height:44px"') + '</div>' +
-    '<h1>Iniziamo</h1><p class="sub">I dati restano in questo browser, senza account. Se vuoi, poi li sincronizzi tra i tuoi dispositivi.</p>' +
+  const brand = '<div class="brand" style="margin-bottom:18px;font-size:28px">' + BRAND.replace('class="logo"', 'class="logo" style="width:44px;height:44px"') + '</div>', back = '<button class="link" style="display:block;padding:0 0 10px" data-act="ob" data-v="">‹ Indietro</button>';
+  const wrap = (x) => '<div class="wrap"><div class="onb card">' + brand + x + '</div></div>';
+  if (ui.ob === 'new') return wrap(back + '<h1>Comincia da zero</h1>' +
     '<label for="ob-bal">Saldo del conto all\'inizio del primo mese</label><input id="ob-bal" class="field" style="width:100%" inputmode="decimal" placeholder="es. 7.605">' +
     '<label for="ob-month">Primo mese da pianificare</label><input id="ob-month" type="month" class="field" style="width:100%" value="' + addM(nowKey(), new Date().getDate() > 20 ? 1 : 0) + '">' +
-    '<button class="btn" style="width:100%;margin-top:20px" data-act="start">Crea il budget</button>' +
-    '<details class="fold" style="border-top:1px solid var(--line);margin-top:24px;padding-top:8px"><summary style="font-size:16px">Usi già Sparagnapp altrove?</summary>' + codeForm() + '</details><div style="border-top:1px solid var(--line);margin-top:12px;padding-top:18px"><h2 style="font-size:16px">Hai già un backup?</h2><p class="sub">Il file .json esportato dalle impostazioni, o il suo testo.</p>' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><label class="btn ghost sm" style="display:inline-flex;align-items:center;cursor:pointer">Scegli file<input type="file" accept="application/json,.json" data-act="import" style="display:none"></label></div>' +
-    '<textarea class="field" id="paste-json" placeholder="…oppure incolla qui il testo del backup" style="width:100%;height:70px;margin-top:10px;padding:10px;resize:vertical" aria-label="Backup da incollare"></textarea><button class="btn ghost sm" style="margin-top:8px" data-act="pasteimport">Importa testo incollato</button></div></div></div>';
+    '<button class="btn" style="width:100%;margin-top:20px" data-act="start">Crea il budget</button>');
+  if (ui.ob === 'rec') return wrap(back + '<h1>Recupera i miei dati</h1><div class="obf">' +
+    '<details class="fold" open><summary>Con il codice di un altro dispositivo</summary><p class="sub" style="margin:0 0 10px">Sull\'altro dispositivo: <b>Opzioni → Sincronizza i dispositivi → Copia codice</b>.' + info('Puoi mandarti il codice come preferisci, per esempio con una nota o un messaggio a te stesso: senza la password del cloud non serve a nulla.') + '</p>' + codeForm() + '</details>' +
+    '<details class="fold"><summary>Con la chiave di GitHub</summary><p class="sub" style="margin:0">Se non hai l\'altro dispositivo sotto mano. <a href="' + esc(tokenUrl()) + '" target="_blank" rel="noopener">Crea una nuova chiave</a>' + info('GitHub non mostra più le chiavi già create, quindi serve crearne una nuova. Scegli "Only select repositories", seleziona sparagnapp-dati, premi "Generate token" e copiala.') + '</p>' + keyForm(false) + '</details>' +
+    '<details class="fold"><summary>Con un file di backup</summary><label class="btn ghost sm" style="display:inline-flex;margin:0">Scegli file<input type="file" accept="application/json,.json" data-act="import" style="display:none"></label>' +
+    '<textarea class="field" id="paste-json" placeholder="…oppure incolla qui il testo del backup" style="width:100%;height:70px;margin-top:10px;padding:10px;resize:vertical" aria-label="Backup da incollare"></textarea><button class="btn ghost sm" style="margin-top:8px" data-act="pasteimport">Importa testo incollato</button></details></div>');
+  const opt = (v, ic, t, d) => '<button class="obc" data-act="ob" data-v="' + v + '"><span class="oi">' + obIcon(ic) + '</span><span><b>' + t + '</b><small>' + d + '</small></span></button>';
+  return wrap('<h1>Benvenuto</h1><p class="sub">Il tuo budget mese per mese, senza account.</p><div style="display:flex;flex-direction:column;gap:10px;margin-top:20px">' +
+    opt('rec', '<path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 11a3.8 3.8 0 0 1-.5 7.5"/><path d="M12 12v8M9 17l3 3 3-3"/>', 'Recupera i miei dati', 'Uso già Sparagnapp su un altro dispositivo') +
+    opt('new', '<path d="M12 5v14M5 12h14"/>', 'Comincia da zero', 'È la prima volta che la uso') + '</div>');
 }
 
 /* ---------- home ---------- */
@@ -1252,6 +1262,7 @@ document.addEventListener('click', (e) => {
   }
   if (a === 'checkupd') { const msg = document.getElementById('upd-msg'); msg.textContent = 'Controllo…'; checkUpdate(true).then((r) => { msg.textContent = r === null ? 'Non riesco a controllare: verifica la connessione.' : r ? 'Aggiorno…' : 'Hai già l\'ultima versione.'; }); return; }
   if (syncAct(a, t)) return;
+  if (a === 'ob') { ui.ob = t.dataset.v; render(); scrollTo(0, 0); return; }
   if (a === 'tema') { setTema(t.dataset.v); render(); return; }
   if (a === 'range') { ui.range = Number(t.dataset.v); render(); return; }
   if (a === 'newmonth') { const ks = keys(); newMonthFrom(ks[ks.length - 1], t.dataset.k); render(); return; }
@@ -1358,7 +1369,7 @@ document.addEventListener('click', (e) => {
     const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }); const u = URL.createObjectURL(blob);
     const l = document.createElement('a'); l.href = u; l.download = 'budget-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); return;
   }
-  if (a === 'reset') { ask(S ? 'Cancellare i dati da questo dispositivo e scollegarlo? La copia nel cloud resta.' : 'Cancellare tutti i dati? Non si può annullare.', 'Cancella tutto', () => { S = null; storeS(); db = null; try { localStorage.removeItem(KEY); } catch (err) {} location.hash = ''; render(); }, true); return; }
+  if (a === 'reset') { ask(S ? 'Cancellare i dati da questo dispositivo e scollegarlo? La copia nel cloud resta.' : 'Cancellare tutti i dati? Non si può annullare.', 'Cancella tutto', () => { S = null; storeS(); ui.ob = ''; db = null; try { localStorage.removeItem(KEY); } catch (err) {} location.hash = ''; render(); }, true); return; }
   if (a === 'copy') { const txt = JSON.stringify(db); const done = () => { t.textContent = 'Copiato'; setTimeout(() => { t.textContent = 'Copia negli appunti'; }, 1500); }; try { navigator.clipboard.writeText(txt).then(done, () => ask('Copia non riuscita in questo browser. Usa Esporta file.', null)); } catch (err) { ask('Copia non riuscita in questo browser. Usa Esporta file.', null); } return; }
   if (a === 'pasteimport') { importText(val('paste-json').trim()); return; }
 });
@@ -1614,7 +1625,7 @@ async function connectCloud(btn, viaCode) {
     const c = { repo, token, iter: ITER, sha: null, rev: 0, base: null }; say('Controllo il repo…'); await checkRepo(c);
     const rem = await pullFile(c);
     if (!rem) {
-      const p2 = document.getElementById('sc-pw2'); if (viaCode) throw sErr('x', 'Nel repo non c\'è ancora il file dei dati: collega prima l\'altro dispositivo.');
+      const p2 = document.getElementById('sc-pw2'); if (viaCode || !p2) throw sErr('x', 'In questo repo non c\'è ancora il file dei dati: collega prima il dispositivo che li ha.');
       if (p2.parentElement.hidden) { p2.parentElement.hidden = false; p2.focus(); say('Primo collegamento: ripeti la password e tocca di nuovo Collega.'); return; }
       if (p2.value !== pw) throw sErr('x', 'Le due password non coincidono.');
       say('Cifro i dati…'); c.salt = b64(rnd8(16)); c.key = await deriveKey(pw, c.salt, c.iter); S = c; storeS(); document.activeElement.blur(); render(); sync(); return;
@@ -1630,15 +1641,18 @@ const fld = (id, l, ph, type, extra, tip) => '<div' + (extra || '') + '><div cla
 const TIP_TOK = 'È un codice lungo che inizia con github_pat_ e lo crei con il pulsante "Crea la chiave". Permette all\'app di leggere e scrivere solo nel repo dei dati. Non è la password del tuo account GitHub: quella non va mai scritta qui.';
 const TIP_PW = 'La inventi tu adesso: serve a cifrare i tuoi dati. Non è la password di GitHub e non è la chiave. Usa la stessa su tutti i dispositivi e salvala nel portachiavi: se la perdi, il file nel cloud non si apre più.';
 const codeForm = () => '<label class="small" for="sc-code" style="display:block;margin:4px 0">Codice copiato dall\'altro dispositivo</label><textarea id="sc-code" class="field" style="width:100%;height:64px;padding:10px;resize:vertical" placeholder="SPG1.…" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>' + fld('sc-cpw', 'Password del cloud', '', 'password', '', 'Quella che hai inventato collegando il primo dispositivo. Non è la password di GitHub.') + '<button class="btn sm" style="margin-top:12px" data-act="synccode">Collega</button><p class="sub" id="sc-cmsg" role="status"></p>';
+const tokenUrl = () => { const own = myRepo().split('/')[0]; return 'https://github.com/settings/personal-access-tokens/new?name=Sparagnapp&description=Dati+cifrati+di+Sparagnapp&contents=write&expires_in=366' + (own ? '&target_name=' + own : ''); };
+const keyForm = (first) => fld('sc-repo', 'Repo dei dati', 'nome/sparagnapp-dati', 'text', '', 'Il repo privato con il file cifrato, scritto come account/nome.').replace('<input ', '<input value="' + esc(myRepo()) + '" ') + fld('sc-token', 'Chiave di GitHub (token)', 'github_pat_…', 'password', '', TIP_TOK) +
+  (first ? fld('sc-pw', 'Password del cloud (la inventi tu)', 'almeno 10 caratteri', 'password', '', TIP_PW) + fld('sc-pw2', 'Ripeti la password', '', 'password', ' hidden') : fld('sc-pw', 'Password del cloud', '', 'password', '', 'Quella che hai inventato collegando il primo dispositivo. Non è la password di GitHub.')) +
+  '<button class="btn sm" style="margin-top:12px" data-act="syncon">Collega</button><p class="sub" id="sc-msg" role="status"></p>';
 function syncSetting() {
   const head = (x) => '<div class="card" id="sync-card"><div class="sh"><h2>Sincronizza i dispositivi</h2>' + info('I dati stanno in un solo file cifrato, in un repo privato del tuo account GitHub. Ogni dispositivo collegato lo legge quando apri l\'app e lo aggiorna dopo ogni modifica. Senza password il file è illeggibile, anche per GitHub: se la perdi non si recupera, ma i dati restano sui dispositivi già collegati.') + '</div>' + x + '</div>';
   if (S) return head('<p class="sub" id="sync-msg" role="status">' + esc(sStat.t || 'Collegato') + '</p><p class="small" style="margin:4px 0 0">File in <a href="https://github.com/' + esc(S.repo) + '" target="_blank" rel="noopener">' + esc(S.repo) + '</a></p>' +
     '<div id="sync-fix"' + (sStat.id === 'err' ? '' : ' hidden') + '>' + fld('sc-newtok', 'Nuova chiave di GitHub (token)', 'github_pat_…', 'password', '', TIP_TOK) + '<button class="btn sm" style="margin-top:8px" data-act="synctoken">Aggiorna chiave</button></div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" data-act="syncnow">Sincronizza ora</button><button class="btn ghost sm" data-act="syncshare">Copia codice per un altro dispositivo</button></div><button class="link" style="color:var(--red-ink);padding-bottom:0" data-act="syncoff">Scollega questo dispositivo</button>');
-  const own = myRepo().split('/')[0], tk = 'https://github.com/settings/personal-access-tokens/new?name=Sparagnapp&description=Dati+cifrati+di+Sparagnapp&contents=write&expires_in=366' + (own ? '&target_name=' + own : '');
+  const own = myRepo().split('/')[0], tk = tokenUrl();
   return head('<details class="fold"><summary>Primo dispositivo</summary><div class="steps" style="margin-top:4px"><div class="stp"><span class="n">1</span><a class="btn ghost sm" target="_blank" rel="noopener" href="https://github.com/new?name=sparagnapp-dati&visibility=private' + (own ? '&owner=' + own : '') + '">Crea il repo privato</a></div><div class="stp"><span class="n">2</span><a class="btn ghost sm" target="_blank" rel="noopener" href="' + esc(tk) + '">Crea la chiave</a>' + info('Nella pagina di GitHub scegli "Only select repositories" e seleziona sparagnapp-dati, poi premi "Generate token" e copia la chiave. Vale un anno: prima della scadenza GitHub ti avvisa.') + '</div><div class="stp"><span class="n">3</span><b style="font-size:13px">Collega</b></div></div>' +
-    fld('sc-repo', 'Repo dei dati', 'nome/sparagnapp-dati', 'text', '', 'Il repo privato creato al punto 1, scritto come account/nome. Lì finisce il file cifrato.').replace('<input ', '<input value="' + esc(myRepo()) + '" ') + fld('sc-token', 'Chiave di GitHub (token)', 'github_pat_…', 'password', '', TIP_TOK) + fld('sc-pw', 'Password del cloud (la inventi tu)', 'almeno 10 caratteri', 'password', '', TIP_PW) + fld('sc-pw2', 'Ripeti la password', '', 'password', ' hidden') +
-    '<button class="btn sm" style="margin-top:12px" data-act="syncon">Collega</button><p class="sub" id="sc-msg" role="status"></p></details><details class="fold" style="border-top:1px solid var(--line2)"><summary>Ho già un dispositivo collegato</summary>' + codeForm() + '</details>');
+    keyForm(true) + '</details><details class="fold" style="border-top:1px solid var(--line2)"><summary>Ho già un dispositivo collegato</summary>' + codeForm() + '</details>');
 }
 const syncIcon = () => (S ? '<button id="sync-i" class="sync st-' + sStat.id + '" data-act="syncnow" data-tip="' + esc(sStat.t) + '" aria-label="' + esc(sStat.t || 'Sincronizzazione') + '"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 11a3.8 3.8 0 0 1-.5 7.5z"/></svg><i></i></button>' : '');
 function syncAct(a, t) {
@@ -1648,7 +1662,7 @@ function syncAct(a, t) {
   if (a === 'syncoff') { ask('Scollegare questo dispositivo? I dati restano sia qui sia nel cloud, ma non si aggiornano più tra loro.', 'Scollega', () => { S = null; storeS(); clearTimeout(sTimer); setStat('off', ''); render(); }); return true; }
   if (a === 'syncshare') { const old = t.textContent; // Safari accetta la copia solo se parte subito dal tocco
     const p = linkCode(), show = () => p.then((c) => choose('Codice per un altro dispositivo', '<textarea class="field" readonly style="width:100%;height:110px;padding:10px;margin-top:10px">' + esc(c) + '</textarea>', [['Chiudi', () => {}]]));
-    const ok = () => ask('Codice copiato. Sull\'altro dispositivo apri Opzioni → Sincronizza i dispositivi → Ho già un dispositivo collegato, incollalo e scrivi la password del cloud. Senza password il codice non serve a nulla.', null);
+    const ok = () => ask('Codice copiato. Sull\'altro dispositivo apri Sparagnapp, tocca Recupera i miei dati, incollalo e scrivi la password del cloud. Se lì hai già un budget: Opzioni → Sincronizza i dispositivi. Senza password il codice non serve a nulla.', null);
     try { (window.ClipboardItem ? navigator.clipboard.write([new ClipboardItem({ 'text/plain': p.then((c) => new Blob([c], { type: 'text/plain' })) })]) : p.then((c) => navigator.clipboard.writeText(c))).then(ok, show); } catch (e) { show(); } return true; }
   return false;
 }

@@ -30,7 +30,7 @@ Sul telefono: apri l'indirizzo e scegli *Aggiungi a schermata Home* per usarla c
 - **Sincronizzazione** (facoltativa): i dati stanno in un solo file, `sparagnapp.json`, in un tuo repo GitHub **privato**. Il file è cifrato con la tua password (AES-256-GCM, chiave PBKDF2-SHA256) prima di uscire dal dispositivo.
   1. In Impostazioni → Sincronizza i dispositivi crea il repo privato e una chiave *fine-grained* limitata a quel repo, con *Contents: Read and write*.
   2. Incolla la chiave, scegli una password e tocca Collega.
-  3. Sugli altri dispositivi incolla il codice copiato dal primo e scrivi la password.
+  3. Sugli altri dispositivi apri l'app, tocca *Recupera i miei dati*, incolla il codice copiato dal primo e scrivi la password. Senza l'altro dispositivo puoi usare una nuova chiave.
 
   Le modifiche fatte su dispositivi diversi vengono unite; se riguardano la stessa voce, l'app chiede quale tenere. La chiave resta nel browser di ogni dispositivo e non finisce nei backup. Non mettere mai i dati in questo repo, che è pubblico.
 - **Tema**: in Impostazioni scegli Automatico (segue il dispositivo), Chiaro o Scuro. La scelta vale per il dispositivo.
